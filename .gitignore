@@ -1,0 +1,36 @@
+# Built application files
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.jar
+*.war
+*.ear
+
+# Gradle files
+.gradle/
+**/build/
+!src/**/build/
+gradle-app.setting
+!gradle-wrapper.jar
+!gradle-wrapper.properties
+
+# Android Studio / IntelliJ IDEA
+.idea/
+*.iml
+.DS_Store
+out/
+captures/
+.externalNativeBuild/
+.cxx/
+.navigation/
+
+# Local SDK path & signing keystores (keep out of repo)
+local.properties
+*.jks
+*.keystore
+
+# Logs & OS junk
+*.log
+Thumbs.db
