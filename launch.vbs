@@ -1,0 +1,1 @@
+CreateObject("Wscript.Shell").Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ""F:\Home\Skylanders Dump\Skylanders-NFC\Ui.ps1""", 0, False
