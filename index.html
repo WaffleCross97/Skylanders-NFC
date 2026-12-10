@@ -119,7 +119,8 @@
       gap: 12px;
     }
 
-    label {
+    label,
+    .field-label {
       display: block;
       font-size: 0.82rem;
       color: var(--muted);
@@ -345,7 +346,7 @@
           <div id="nfcStatus" class="status-line">Ready. Enter an 8-hex UID or tap Scan NFC Tag on Chrome for Android.</div>
         </div>
         <div>
-          <label>Detected NDEF / Tag Info</label>
+          <div class="field-label">Detected NDEF / Tag Info</div>
           <div id="ndefRecordsBox" class="meta-box">
             <div><span class="meta-label">Serial / UID</span><span id="metaSerial">—</span></div>
             <div><span class="meta-label">BCC Checksum</span><span id="metaBcc">—</span></div>
@@ -490,17 +491,19 @@
       toast: document.getElementById("toast")
     };
 
+    let toastTimer = null;
+
     function showToast(msg) {
       el.toast.textContent = msg;
       el.toast.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.toast.classList.remove("show"), 2600);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2600);
     }
 
     function isRunningInIframe() {
       try {
         return window.self !== window.top;
-      } catch (e) {
+      } catch {
         return true;
       }
     }
@@ -714,6 +717,7 @@
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
+      // noinspection JSDeprecatedSymbols
       document.execCommand("copy");
       ta.remove();
     }
@@ -780,7 +784,7 @@
       let expectedKeys = null;
       try {
         expectedKeys = computeAllKeys(dumpUid);
-      } catch (e) {
+      } catch {
         expectedKeys = null;
       }
 
@@ -887,7 +891,7 @@
           } else {
             preview = `${rec.data ? rec.data.byteLength : 0} bytes`;
           }
-        } catch (e) {
+        } catch {
           preview = "binary/unreadable";
         }
         return `#${i + 1} [${rec.recordType}] ${preview}`;
@@ -902,7 +906,8 @@
         showToast("Open in a top-level tab to use Web NFC");
         return;
       }
-      if (!("NDEFReader" in window)) {
+      const NdefReaderCtor = window["NDEFReader"];
+      if (!NdefReaderCtor) {
         el.nfcStatus.textContent = "NDEFReader not supported in this browser (use Chrome on Android over HTTPS).";
         el.nfcStatus.className = "status-line status-err";
         return;
@@ -911,7 +916,7 @@
       try {
         const controller = new AbortController();
         state.ndefAbortController = controller;
-        const reader = new NDEFReader();
+        const reader = new NdefReaderCtor();
 
         reader.onreadingerror = () => {
           el.nfcStatus.textContent = "NFC read error — try holding the tag steady against the phone's NFC antenna.";
