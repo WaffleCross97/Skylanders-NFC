@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skylanders NFC Key & UID Scanner</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#0b0f19',
+                        portal: {
+                            cyan: '#06b6d4',
+                            amber: '#f59e0b',
+                            surface: '#111827',
+                            card: '#161e2e',
+                            border: '#1f2937'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 8s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#0b0f19] text-slate-100 min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Subtle Ambient Portal Glow -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[500px] h-[300px] bg-cyan-500/10 blur-[120px] rounded-full"></div>
+        <div class="absolute bottom-0 right-0 w-[350px] h-[250px] bg-amber-500/5 blur-[100px] rounded-full"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="relative z-10 border-b border-slate-800/80 bg-[#0b0f19]/80 backdrop-blur-md sticky top-0">
+        <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <!-- Portal Ring Icon -->
+                <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-amber-500/20 border border-cyan-500/40 flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.2)]">
+                    <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9" stroke-dasharray="4 2" />
+                        <circle cx="12" cy="12" r="4" class="text-amber-400" stroke="currentColor" />
+                        <path d="M12 3v2M12 19v2M3 12h2M19 12h2" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                        Skylanders NFC
+                        <span class="text-[11px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                            TNP3XXX + .DUMP
+                        </span>
+                    </h1>
+                    <p class="text-xs text-slate-400">MIFARE Classic 1K Key A, UID &amp; Binary Dump Tool</p>
+                </div>
+            </div>
+
+            <!-- Web NFC Hardware Status Pill -->
+            <div id="nfcSupportBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800/90 border border-slate-700/80 text-slate-300">
+                <span id="nfcSupportDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                <span id="nfcSupportText">Checking NFC...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="relative z-10 flex-1 max-w-3xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- Embedded Iframe / Top-Level Browsing Context Warning Banner -->
+        <section id="iframeWarningBanner" class="hidden rounded-2xl bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-slate-900/90 border border-amber-500/40 p-5 shadow-xl space-y-3.5">
+            <div class="flex items-start gap-3">
+                <div class="p-2 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-300 shrink-0 mt-0.5">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <div class="space-y-1">
+                    <h2 class="text-sm sm:text-base font-bold text-amber-200">Running Inside an Embedded Preview Frame</h2>
+                    <p class="text-xs text-amber-100/90 leading-relaxed">
+                        Chrome's Web NFC API (<code class="font-mono text-cyan-300">NDEFReader</code>) strictly requires a <strong>top-level browser tab</strong> over <strong>HTTPS</strong> or <code class="font-mono text-cyan-300">localhost</code> and blocks hardware NFC access inside embedded <code class="font-mono text-amber-300">&lt;iframe&gt;</code> previews.
+                    </p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button id="openTopLevelTabBtn" type="button"
+                    class="py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-950 bg-gradient-to-r from-amber-400 to-orange-300 hover:from-amber-300 hover:to-orange-200 shadow-[0_0_20px_rgba(245,158,11,0.25)] transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4 text-slate-950 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                    <span>Open in Top-Level Tab</span>
+                </button>
+                <button id="downloadStandaloneHtmlBtn" type="button"
+                    class="py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/90 hover:bg-slate-800 text-amber-200 border border-amber-500/40 hover:border-amber-400 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Download Standalone HTML</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Step 1: Web NFC Scan Action Card -->
+        <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 sm:p-6 shadow-xl backdrop-blur-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-xs border border-cyan-500/40">1</span>
+                        <span>Portal NFC Reader &amp; UID Capture</span>
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Tap a Skylander figure to your Android phone to capture its UID &amp; derive keys</p>
+                </div>
+                <div id="scanStatusPill" class="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1 rounded-full text-xs font-mono bg-slate-800 border border-slate-700 text-slate-300">
+                    <span id="scanPulseDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                    <span id="scanStatusText">IDLE</span>
+                </div>
+            </div>
+
+            <!-- Prominent Tap Button -->
+            <button id="nfcScanBtn" type="button"
+                class="group relative w-full py-4 px-5 rounded-xl font-semibold text-base sm:text-lg text-slate-950 bg-gradient-to-r from-cyan-400 via-cyan-300 to-amber-300 hover:from-cyan-300 hover:to-amber-200 active:scale-[0.99] transition-all duration-150 shadow-[0_0_25px_rgba(6,182,212,0.3)] flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                <svg class="w-6 h-6 text-slate-950 transition-transform group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z" />
+                </svg>
+                <span id="nfcScanBtnLabel">Tap Skylanders Figure (Web NFC)</span>
+            </button>
+
+            <!-- Live Scan Feedback / Error Box (Hidden until triggered) -->
+            <div id="nfcMessageBox" class="hidden rounded-xl p-3.5 text-xs border leading-relaxed"></div>
+
+            <!-- NDEF Records Viewer (Shown if tag contains NDEF data) -->
+            <div id="ndefRecordsBox" class="hidden rounded-xl bg-slate-950/80 border border-cyan-500/30 p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-cyan-400 uppercase tracking-wider">Detected NDEF Records</span>
+                    <span id="ndefCountBadge" class="text-[11px] font-mono text-slate-400">0 records</span>
+                </div>
+                <div id="ndefRecordsList" class="space-y-1.5 text-xs font-mono text-slate-300"></div>
+            </div>
+
+            <!-- Browser vs. Native NFC Workflow Banner -->
+            <div class="rounded-xl bg-amber-500/10 border border-amber-500/25 p-3.5 flex items-start gap-3">
+                <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div class="text-xs text-amber-100/90 leading-relaxed space-y-1.5">
+                    <p class="font-semibold text-amber-300">Browser Web NFC vs. Full 1024-Byte Toy Data (.dump)</p>
+                    <p class="text-slate-300">
+                        Chrome Web NFC (<code class="font-mono text-cyan-300">NDEFReader</code>) reads your figure's 4-byte hardware UID (<code class="font-mono text-cyan-300">serialNumber</code>) and NDEF records, while browser sandboxes block raw MIFARE Classic Crypto1 sector reads. Use this <strong>2-step phone workflow</strong> to grab all toy data into a <code class="font-mono text-amber-300">.dump</code> file:
+                    </p>
+                    <ol class="list-decimal list-inside text-slate-300 space-y-0.5 pl-1">
+                        <li>Tap your figure above (or type its UID) and download <code class="font-mono text-cyan-300">&lt;UID&gt;_skylanders.keys</code>.</li>
+                        <li>Read the toy's 16 sectors in Android's <strong>MIFARE Classic Tool (MCT)</strong> using that key file, then load/paste the dump below to inspect &amp; export <code class="font-mono text-amber-300">.dump</code> (or build a template <code class="font-mono text-amber-300">.dump</code> directly from UID).</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- Manual UID Input & Validation Card -->
+        <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <label for="uidInput" class="block text-base font-semibold text-white">4-Byte Figure UID (Hex)</label>
+                    <p class="text-xs text-slate-400">Enter 8 hex characters (colons, spaces, or dashes auto-stripped)</p>
+                </div>
+                <button id="sampleUidBtn" type="button"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 hover:border-cyan-500/40 transition-colors cursor-pointer shrink-0">
+                    Sample UID
+                </button>
+            </div>
+
+            <div class="relative">
+                <input id="uidInput" type="text" inputmode="text" autocomplete="off" spellcheck="false"
+                    placeholder="e.g. 4A1B2C3D or 4A:1B:2C:3D"
+                    class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 outline-none px-4 py-3.5 pr-24 font-mono text-lg sm:text-xl tracking-widest uppercase text-white placeholder:text-slate-600 placeholder:text-sm placeholder:tracking-normal transition-all" />
+                
+                <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                    <span id="uidCharCount" class="text-xs font-mono px-2 py-1 rounded-md bg-slate-800 text-slate-400">0/8</span>
+                    <button id="clearUidBtn" type="button" title="Clear UID"
+                        class="hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Validation Status Line -->
+            <div id="uidValidationMsg" class="text-xs font-medium text-slate-400 flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                <span>Waiting for 4-byte (8-character) hexadecimal UID...</span>
+            </div>
+        </section>
+
+        <!-- Step 2: Skylander Figure Data (.dump) Builder, Importer & Inspector -->
+        <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 sm:p-6 shadow-xl space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                <div>
+                    <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 font-mono text-xs border border-amber-500/40">2</span>
+                        <span>Skylander Toy Data &amp; 1024-Byte <code class="font-mono text-amber-300">.dump</code></span>
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Import an MCT/EML/BIN dump or generate a valid MIFARE Classic 1K image from UID</p>
+                </div>
+                <span id="dumpSourceBadge" class="self-start sm:self-auto text-[11px] font-mono px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-400">
+                    NO DUMP LOADED
+                </span>
+            </div>
+
+            <!-- Dump Source Actions: Build Template, Upload File, Paste Hex -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button id="buildTemplateDumpBtn" type="button" disabled
+                    class="py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-500/20 to-cyan-500/20 hover:from-amber-500/30 hover:to-cyan-500/30 disabled:opacity-40 disabled:pointer-events-none text-amber-200 border border-amber-500/40 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                    </svg>
+                    <span>Build Template .dump</span>
+                </button>
+
+                <label id="uploadDumpDropzone" for="dumpFileInput"
+                    class="py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 hover:border-cyan-500/40 transition-all flex items-center justify-center gap-2 cursor-pointer text-center">
+                    <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <span>Load .dump / .mct / .eml</span>
+                    <input id="dumpFileInput" type="file" accept=".dump,.bin,.mct,.eml,.txt" class="hidden" />
+                </label>
+
+                <button id="togglePasteDumpBtn" type="button"
+                    class="py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 hover:border-slate-500 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4 text-slate-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    <span>Paste MCT / Hex Dump</span>
+                </button>
+            </div>
+
+            <!-- Collapsible Paste Dump Drawer -->
+            <div id="pasteDumpPanel" class="hidden rounded-xl bg-slate-950/90 border border-slate-700/80 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-cyan-300">Paste MIFARE Classic Tool (.mct), .eml, or 2048-Char Hex Dump</span>
+                    <button id="closePasteDumpBtn" type="button" class="text-xs text-slate-400 hover:text-white cursor-pointer">Close</button>
+                </div>
+                <textarea id="pasteDumpTextarea" rows="5" spellcheck="false"
+                    placeholder="+Sector: 0&#10;4A1B2C3D420804000177...&#10;or paste 64 lines of 32-char hex (.eml) / raw 1024-byte hex..."
+                    class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 outline-none p-3 font-mono text-xs text-slate-200 placeholder:text-slate-600"></textarea>
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-[11px] text-slate-400">Supports MCT <code class="font-mono text-slate-300">+Sector: X</code> headers &amp; <code class="font-mono text-slate-300">--</code> unknown bytes</span>
+                    <button id="parsePastedDumpBtn" type="button"
+                        class="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition-colors cursor-pointer">
+                        Parse &amp; Load Dump
+                    </button>
+                </div>
+            </div>
+
+            <!-- Skylander Figure Metadata Card (Shown when 1024-byte image is active) -->
+            <div id="skylanderInspectorCard" class="hidden rounded-xl bg-slate-950/90 border border-slate-800 p-4 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-400">Skylander Tag Metadata (Sector 0)</span>
+                        <h3 id="inspectedCharName" class="text-base sm:text-lg font-bold text-white mt-0.5">Unknown / Blank Toy</h3>
+                    </div>
+                    <div id="keyVerifyBadge" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-slate-800 border border-slate-700 text-slate-300">
+                        Checking Keys...
+                    </div>
+                </div>
+
+                <!-- Metadata Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5">
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400">Block 0 UID &amp; BCC</div>
+                        <div id="metaUidBcc" class="font-mono text-xs sm:text-sm font-semibold text-cyan-300 mt-1">--</div>
+                    </div>
+                    <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5">
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400">Toy Type ID (LE)</div>
+                        <div id="metaToyId" class="font-mono text-xs sm:text-sm font-semibold text-amber-300 mt-1">0x0000 (0)</div>
+                    </div>
+                    <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5">
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400">Variant ID (LE)</div>
+                        <div id="metaVariantId" class="font-mono text-xs sm:text-sm font-semibold text-slate-200 mt-1">0x0000</div>
+                    </div>
+                    <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5">
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400">Image Size</div>
+                        <div class="font-mono text-xs sm:text-sm font-semibold text-emerald-300 mt-1">1024 B (64 Blk)</div>
+                    </div>
+                </div>
+
+                <!-- Quick Character Preset Selector (Useful when building a template .dump) -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+                    <label for="toyPresetSelect" class="text-xs text-slate-400">Set Toy Type ID in Block 1:</label>
+                    <select id="toyPresetSelect"
+                        class="rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 outline-none px-3 py-2 text-xs font-mono text-slate-200 cursor-pointer">
+                        <option value="">-- Keep Current Block 1 Bytes --</option>
+                    </select>
+                </div>
+
+                <!-- Export Dump Action Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-800/80">
+                    <button id="exportBinaryDumpBtn" type="button"
+                        class="py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-950 bg-gradient-to-r from-amber-400 via-amber-300 to-cyan-300 hover:from-amber-300 hover:to-cyan-200 shadow-[0_0_20px_rgba(245,158,11,0.25)] transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4 text-slate-950 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span>Export .dump (1024B)</span>
+                    </button>
+
+                    <button id="exportMctDumpBtn" type="button"
+                        class="py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 hover:border-cyan-500/40 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Export .mct Text</span>
+                    </button>
+
+                    <button id="exportPopulatedEmlBtn" type="button"
+                        class="py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 hover:border-amber-500/40 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+                        </svg>
+                        <span>Export .eml Hex</span>
+                    </button>
+                </div>
+
+                <!-- Interactive 64-Block Hex & ASCII Inspector -->
+                <div class="space-y-2 pt-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-white">64-Block Hex &amp; ASCII Dump Viewer (Click any block to edit)</span>
+                        <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono">
+                            <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Key A</span>
+                            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Access Bits</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Key B</span>
+                        </div>
+                    </div>
+                    <div id="hexDumpContainer" class="max-h-96 overflow-y-auto rounded-xl bg-[#070a12] border border-slate-800 p-2.5 space-y-2.5 font-mono text-xs">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Output & Export Section (16 Sector Key A List) -->
+        <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 sm:p-6 shadow-xl space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                <div>
+                    <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                        <span>Derived Sector Key A List</span>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-800 text-cyan-400 border border-slate-700">16 Sectors</span>
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Sector 00 uses universal key <span class="font-mono text-amber-300">4B0B20107CCB</span>; Sectors 01–15 use CRC-48</p>
+                </div>
+            </div>
+
+            <!-- Primary Export & Copy Action Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button id="copyAllBtn" type="button" disabled
+                    class="py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-white border border-slate-700 hover:border-cyan-500/40 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    <span>Copy All 16 Keys</span>
+                </button>
+
+                <button id="downloadKeysBtn" type="button" disabled
+                    class="py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 disabled:opacity-40 disabled:pointer-events-none text-cyan-300 border border-cyan-500/40 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Download .keys File</span>
+                </button>
+
+                <button id="downloadEmlBtn" type="button" disabled
+                    class="py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-40 disabled:pointer-events-none text-amber-300 border border-amber-500/40 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Blank .eml Template</span>
+                </button>
+            </div>
+
+            <!-- 16-Sector Grid -->
+            <div id="sectorsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 max-w-3xl w-full mx-auto px-4 py-6 text-center text-xs text-slate-500 border-t border-slate-800/60 mt-4">
+        <p>Based on public domain <span class="font-mono text-slate-400">tnp3xxx.py</span> key derivation &bull; Runs 100% locally in your browser</p>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
+        <div class="px-4 py-2.5 rounded-full bg-slate-800/95 text-white text-xs sm:text-sm font-medium border border-cyan-500/40 shadow-[0_10px_30px_rgba(0,0,0,0.6)] flex items-center gap-2 backdrop-blur-md">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            <span id="toastText">Copied to clipboard</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. TNP3XXX MIFARE CLASSIC KEY A DERIVATION (Exact BigInt Port of tnp3xxx.py)
+         * ============================================================================
+         */
+        const MAGIC_NUMS = [2n, 3n, 73n, 1103n, 2017n, 560381651n, 12868356821n];
+        const SECTOR_0_KEY = (MAGIC_NUMS[2] * MAGIC_NUMS[4] * MAGIC_NUMS[5])
+            .toString(16)
+            .padStart(12, '0')
+            .toUpperCase(); // "4B0B20107CCB"
+
+        const PRE_CONST = MAGIC_NUMS[0] * MAGIC_NUMS[0] * MAGIC_NUMS[1] * MAGIC_NUMS[3] * MAGIC_NUMS[6];
+
+        /**
+         * Standard MSB CRC-48 calculation matching tnp3xxx.py pseudo_crc48(crc, data)
+         * @param {bigint} crc - Initial 48-bit CRC value
+         * @param {number[]} data - Array of byte integers (0-255)
+         * @returns {bigint} 48-bit resulting CRC
+         */
+        function pseudo_crc48(crc, data) {
+            const POLY = 0x42f0e1eba9ea3693n;
+            const MSB = 0x800000000000n;
+            const TRIM = 0xffffffffffffn;
+
+            for (const x of data) {
+                crc = crc ^ (BigInt(x) << 40n);
+                for (let k = 0; k < 8; k++) {
+                    if ((crc & MSB) !== 0n) {
+                        crc = ((crc << 1n) ^ POLY) & TRIM;
+                    } else {
+                        crc = (crc << 1n) & TRIM;
+                    }
+                }
+            }
+            return crc;
+        }
+
+        /**
+         * Computes the 12-character uppercase hex Key A for a given 4-byte UID and sector (0-15)
+         * @param {string} uidHex - Clean 8-character hex UID
+         * @param {number} sector - Sector index (0 to 15)
+         * @returns {string} 12-character uppercase hex Key A
+         */
+        function calcKeyA(uidHex, sector) {
+            if (sector === 0) {
+                return SECTOR_0_KEY;
+            }
+
+            if (!/^[0-9a-fA-F]{8}$/.test(uidHex)) {
+                throw new Error('Invalid UID: must be 4 hex bytes (8 hex characters)');
+            }
+
+            if (sector < 0 || sector > 15) {
+                throw new Error('Invalid sector: must be 0-15');
+            }
+
+            // Parse 4-byte hex UID into 4 integer bytes + [sector]
+            const uidBytes = [
+                parseInt(uidHex.slice(0, 2), 16),
+                parseInt(uidHex.slice(2, 4), 16),
+                parseInt(uidHex.slice(4, 6), 16),
+                parseInt(uidHex.slice(6, 8), 16),
+            ];
+            const ints = [...uidBytes, sector];
+
+            const key = pseudo_crc48(PRE_CONST, ints);
+
+            // Pack as 64-bit little-endian unsigned integer and extract first 6 bytes (12 hex chars)
+            const buffer = new ArrayBuffer(8);
+            const view = new DataView(buffer);
+            view.setBigUint64(0, key, true);
+
+            const bytes = new Uint8Array(buffer);
+            let hex = '';
+            for (let i = 0; i < 6; i++) {
+                hex += bytes[i].toString(16).padStart(2, '0');
+            }
+            return hex.toUpperCase();
+        }
+
+        /**
+         * Generates all 16 Sector Key A values for a valid 8-char hex UID
+         * @param {string} uidHex
+         * @returns {string[]} Array of 16 Key A hex strings
+         */
+        function deriveAllKeys(uidHex) {
+            const keys = [];
+            for (let sector = 0; sector < 16; sector++) {
+                keys.push(calcKeyA(uidHex, sector));
+            }
+            return keys;
+        }
+
+        /**
+         * Generates the exact .eml template matching tnp3xxx.py `-eml` flag
+         * @param {string} uidHex - 8-char uppercase hex UID
+         * @param {string[]} keys - Array of 16 Key A strings
+         * @returns {string} Formatted .eml text
+         */
+        function buildEmlTemplate(uidHex, keys) {
+            // Replicates Python:
+            // ('0'*20+'\n'+('0'*32+'\n')*3).join(keysa).join([(sys.argv[1]+'0'*24+'\n')+(('0'*32+'\n')*2), '0'*20])
+            const separator = '0'.repeat(20) + '\n' + ('0'.repeat(32) + '\n').repeat(3);
+            const middle = keys.join(separator);
+            const prefix = (uidHex.toUpperCase() + '0'.repeat(24) + '\n') + ('0'.repeat(32) + '\n').repeat(2);
+            const suffix = '0'.repeat(20);
+            return prefix + middle + suffix + '\n';
+        }
+
+        /**
+         * ============================================================================
+         * 1B. SKYLANDERS CHARACTER LOOKUP & 1024-BYTE MIFARE CLASSIC 1K DUMP ENGINE
+         * ============================================================================
+         */
+        const SKYLANDER_TOY_IDS = {
+            0x0000: 'Whirlwind',
+            0x0001: 'Sonic Boom',
+            0x0002: 'Warnado',
+            0x0003: 'Lightning Rod',
+            0x0004: 'Bash',
+            0x0005: 'Terrafin',
+            0x0006: 'Dino-Rang',
+            0x0007: 'Prism Break',
+            0x0008: 'Sunburn',
+            0x0009: 'Eruptor',
+            0x000A: 'Ignitor',
+            0x000B: 'Flameslinger',
+            0x000C: 'Zap',
+            0x000D: 'Wham-Shell',
+            0x000E: 'Gill Grunt',
+            0x000F: 'Slam Bam',
+            0x0010: 'Spyro',
+            0x0011: 'Voodood',
+            0x0012: 'Double Trouble',
+            0x0013: 'Wrecking Ball',
+            0x0014: 'Drobot',
+            0x0015: 'Trigger Happy',
+            0x0016: 'Boomer',
+            0x0017: 'Drill Sergeant',
+            0x0018: 'Stump Smash',
+            0x0019: 'Zook',
+            0x001A: 'Stealth Elf',
+            0x001B: 'Camo',
+            0x001C: 'Ghost Roaster',
+            0x001D: 'Hex',
+            0x001E: 'Chop Chop',
+            0x001F: 'Cynder',
+            0x0064: 'Jet-Vac',
+            0x0065: 'Swarm',
+            0x0066: 'Crusher',
+            0x0067: 'Flashwing',
+            0x0068: 'Hot Head',
+            0x0069: 'Hot Dog',
+            0x006A: 'Chill',
+            0x006B: 'Thumpback',
+            0x006C: 'Pop Fizz',
+            0x006D: 'Ninjini',
+            0x006E: 'Bouncer',
+            0x006F: 'Sprocket',
+            0x0070: 'Tree Rex',
+            0x0071: 'Shroomboom',
+            0x0072: 'Eye-Brawl',
+            0x0073: 'Fright Rider',
+            0x01C2: 'Snap Shot',
+            0x01C3: 'Wildfire',
+            0x01C4: 'Krypt King',
+            0x01C5: 'Wallop',
+            0x01C6: 'Jawbreaker',
+            0x01C7: 'Gusto',
+            0x01C8: 'Thunderbolt',
+            0x01C9: 'Bushwhack',
+            0x01CA: 'Lob-Star',
+            0x01CB: 'Head Rush',
+            0x01CC: 'Enigma',
+            0x01CD: 'Blastermind',
+            0x01CE: 'Knight Light',
+            0x01CF: 'Knight Mare',
+            0x01D0: 'Ka-Boom',
+            0x01D1: 'Short Cut',
+            0x01D2: 'Gearshift',
+            0x01D3: 'Tuff Luck',
+            0x01F8: 'Spitfire',
+            0x01F9: 'Stormblade',
+            0x01FA: 'Dive-Clops',
+            0x01FB: 'Fiesta',
+            0x01FC: 'High Volt',
+            0x01FD: 'Nightfall',
+            0x01FE: 'Smash Hit',
+            0x01FF: 'Astroblast',
+            0x0258: 'King Pen',
+            0x0259: 'Golden Queen',
+            0x025A: 'Wolfgang',
+            0x025B: 'Tri-Tip',
+            0x025C: 'Ambush',
+            0x025D: 'Barbella',
+            0x025E: 'Chopscotch',
+            0x025F: 'Ember',
+            0x0260: 'Tae Kwon Crow',
+            0x0261: 'Crash Bandicoot',
+            0x0262: 'Dr. Neo Cortex'
+        };
+
+        /**
+         * Builds a valid 1024-byte MIFARE Classic 1K binary image from an 8-char hex UID
+         * and derived 16 Key A values.
+         * @param {string} uidHex - 8-char uppercase hex UID
+         * @param {string[]} keys - 16 Key A hex strings
+         * @returns {Uint8Array} 1024-byte dump buffer
+         */
+        function createTemplateDumpBuffer(uidHex, keys) {
+            const buf = new Uint8Array(1024);
+            const u0 = parseInt(uidHex.slice(0, 2), 16);
+            const u1 = parseInt(uidHex.slice(2, 4), 16);
+            const u2 = parseInt(uidHex.slice(4, 6), 16);
+            const u3 = parseInt(uidHex.slice(6, 8), 16);
+            const bcc = (u0 ^ u1 ^ u2 ^ u3) & 0xff;
+
+            // Block 0: Manufacturer block (UID + BCC + SAK 08 + ATQA 04 00 + Skylanders manufacturer signature)
+            buf[0] = u0;
+            buf[1] = u1;
+            buf[2] = u2;
+            buf[3] = u3;
+            buf[4] = bcc;
+            buf[5] = 0x08; // SAK (MIFARE Classic 1K)
+            buf[6] = 0x04; // ATQA byte 0
+            buf[7] = 0x00; // ATQA byte 1
+            // Default Spyro (0x0010) in Block 1 bytes 0..1 so template is immediately recognizable
+            buf[16] = 0x10;
+            buf[17] = 0x00;
+
+            // Populate all 16 sector trailers (Block 3 of each sector: byte offset sector*64 + 48)
+            for (let sector = 0; sector < 16; sector++) {
+                const trailerOffset = sector * 64 + 48;
+                const keyHex = keys[sector];
+                for (let b = 0; b < 6; b++) {
+                    buf[trailerOffset + b] = parseInt(keyHex.slice(b * 2, b * 2 + 2), 16);
+                }
+                // Standard Skylanders access bits: Sector 0 uses 78 77 88 69, Sectors 1-15 use 7F 0F 08 69 (or FF 07 80 69)
+                if (sector === 0) {
+                    buf[trailerOffset + 6] = 0x78;
+                    buf[trailerOffset + 7] = 0x77;
+                    buf[trailerOffset + 8] = 0x88;
+                    buf[trailerOffset + 9] = 0x69;
+                } else {
+                    buf[trailerOffset + 6] = 0x7F;
+                    buf[trailerOffset + 7] = 0x0F;
+                    buf[trailerOffset + 8] = 0x08;
+                    buf[trailerOffset + 9] = 0x69;
+                }
+                // Key B = 000000000000 (standard Skylanders unused Key B)
+                for (let b = 10; b < 16; b++) {
+                    buf[trailerOffset + b] = 0x00;
+                }
+            }
+
+            return buf;
+        }
+
+        /**
+         * Parses text dump formats (.mct with "+Sector: X" headers, .eml 64-line hex, or continuous 2048-char hex)
+         * into a 1024-byte Uint8Array.
+         * @param {string} rawText
+         * @returns {Uint8Array}
+         */
+        function parseTextDumpToBuffer(rawText) {
+            const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const buf = new Uint8Array(1024);
+
+            // Check if MCT format with "+Sector:" headers
+            const hasSectorHeaders = lines.some(l => /^\+Sector:\s*\d+/i.test(l));
+            if (hasSectorHeaders) {
+                let currentSector = -1;
+                let blockInSector = 0;
+                for (const line of lines) {
+                    const secMatch = line.match(/^\+Sector:\s*(\d+)/i);
+                    if (secMatch) {
+                        currentSector = parseInt(secMatch[1], 10);
+                        blockInSector = 0;
+                        continue;
+                    }
+                    if (currentSector >= 0 && currentSector < 16 && blockInSector < 4) {
+                        // Replace unknown MCT bytes '--' with '00'
+                        const normalized = line.replace(/--/g, '00').replace(/[^0-9a-fA-F]/g, '');
+                        if (normalized.length >= 32) {
+                            const blockOffset = currentSector * 64 + blockInSector * 16;
+                            for (let i = 0; i < 16; i++) {
+                                buf[blockOffset + i] = parseInt(normalized.slice(i * 2, i * 2 + 2), 16);
+                            }
+                            blockInSector++;
+                        }
+                    }
+                }
+                return buf;
+            }
+
+            // Otherwise strip comments/whitespace and parse continuous hex (2048 hex chars = 1024 bytes)
+            const cleanedLines = lines
+                .filter(l => !l.startsWith('#') && !l.startsWith('//'))
+                .map(l => l.replace(/--/g, '00').replace(/[^0-9a-fA-F]/g, ''));
+            const hexStream = cleanedLines.join('');
+
+            if (hexStream.length < 2048) {
+                throw new Error(`Expected 1024 bytes (2048 hex chars), got ${Math.floor(hexStream.length / 2)} bytes.`);
+            }
+
+            for (let i = 0; i < 1024; i++) {
+                buf[i] = parseInt(hexStream.slice(i * 2, i * 2 + 2), 16);
+            }
+            return buf;
+        }
+
+        /**
+         * Formats a 1024-byte Uint8Array as MIFARE Classic Tool (.mct) text format
+         */
+        function bufferToMctText(buf) {
+            const out = [];
+            for (let sector = 0; sector < 16; sector++) {
+                out.push(`+Sector: ${sector}`);
+                for (let blk = 0; blk < 4; blk++) {
+                    const offset = sector * 64 + blk * 16;
+                    let hexLine = '';
+                    for (let i = 0; i < 16; i++) {
+                        hexLine += buf[offset + i].toString(16).padStart(2, '0').toUpperCase();
+                    }
+                    out.push(hexLine);
+                }
+            }
+            return out.join('\n') + '\n';
+        }
+
+        /**
+         * Formats a 1024-byte Uint8Array as 64-line .eml hex format
+         */
+        function bufferToEmlText(buf) {
+            const out = [];
+            for (let blk = 0; blk < 64; blk++) {
+                const offset = blk * 16;
+                let hexLine = '';
+                for (let i = 0; i < 16; i++) {
+                    hexLine += buf[offset + i].toString(16).padStart(2, '0').toUpperCase();
+                }
+                out.push(hexLine);
+            }
+            return out.join('\n') + '\n';
+        }
+
+        /**
+         * ============================================================================
+         * 2. UI STATE & DOM REFERENCES
+         * ============================================================================
+         */
+        let currentUid = '';
+        let currentKeys = [];
+        let currentDumpBuffer = null; // 1024-byte Uint8Array when loaded or built
+        let isScanning = false;
+        let ndefReader = null;
+        let toastTimer = null;
+
+        const SAMPLE_UIDS = ['4A1B2C3D', '04A2891E', '7C3E91B0', 'D419F082'];
+        let sampleIndex = 0;
+
+        /**
+         * Safely detects whether the page is running inside an embedded iframe
+         * @returns {boolean}
+         */
+        function isRunningInIframe() {
+            try {
+                return window.self !== window.top;
+            } catch (e) {
+                return true;
+            }
+        }
+
+        const el = {
+            nfcSupportBadge: document.getElementById('nfcSupportBadge'),
+            nfcSupportDot: document.getElementById('nfcSupportDot'),
+            nfcSupportText: document.getElementById('nfcSupportText'),
+            iframeWarningBanner: document.getElementById('iframeWarningBanner'),
+            openTopLevelTabBtn: document.getElementById('openTopLevelTabBtn'),
+            downloadStandaloneHtmlBtn: document.getElementById('downloadStandaloneHtmlBtn'),
+            scanStatusPill: document.getElementById('scanStatusPill'),
+            scanPulseDot: document.getElementById('scanPulseDot'),
+            scanStatusText: document.getElementById('scanStatusText'),
+            nfcScanBtn: document.getElementById('nfcScanBtn'),
+            nfcScanBtnLabel: document.getElementById('nfcScanBtnLabel'),
+            nfcMessageBox: document.getElementById('nfcMessageBox'),
+            ndefRecordsBox: document.getElementById('ndefRecordsBox'),
+            ndefCountBadge: document.getElementById('ndefCountBadge'),
+            ndefRecordsList: document.getElementById('ndefRecordsList'),
+            uidInput: document.getElementById('uidInput'),
+            uidCharCount: document.getElementById('uidCharCount'),
+            clearUidBtn: document.getElementById('clearUidBtn'),
+            sampleUidBtn: document.getElementById('sampleUidBtn'),
+            uidValidationMsg: document.getElementById('uidValidationMsg'),
+            dumpSourceBadge: document.getElementById('dumpSourceBadge'),
+            buildTemplateDumpBtn: document.getElementById('buildTemplateDumpBtn'),
+            dumpFileInput: document.getElementById('dumpFileInput'),
+            togglePasteDumpBtn: document.getElementById('togglePasteDumpBtn'),
+            pasteDumpPanel: document.getElementById('pasteDumpPanel'),
+            closePasteDumpBtn: document.getElementById('closePasteDumpBtn'),
+            pasteDumpTextarea: document.getElementById('pasteDumpTextarea'),
+            parsePastedDumpBtn: document.getElementById('parsePastedDumpBtn'),
+            skylanderInspectorCard: document.getElementById('skylanderInspectorCard'),
+            inspectedCharName: document.getElementById('inspectedCharName'),
+            keyVerifyBadge: document.getElementById('keyVerifyBadge'),
+            metaUidBcc: document.getElementById('metaUidBcc'),
+            metaToyId: document.getElementById('metaToyId'),
+            metaVariantId: document.getElementById('metaVariantId'),
+            toyPresetSelect: document.getElementById('toyPresetSelect'),
+            exportBinaryDumpBtn: document.getElementById('exportBinaryDumpBtn'),
+            exportMctDumpBtn: document.getElementById('exportMctDumpBtn'),
+            exportPopulatedEmlBtn: document.getElementById('exportPopulatedEmlBtn'),
+            hexDumpContainer: document.getElementById('hexDumpContainer'),
+            copyAllBtn: document.getElementById('copyAllBtn'),
+            downloadKeysBtn: document.getElementById('downloadKeysBtn'),
+            downloadEmlBtn: document.getElementById('downloadEmlBtn'),
+            sectorsGrid: document.getElementById('sectorsGrid'),
+            toast: document.getElementById('toast'),
+            toastText: document.getElementById('toastText')
+        };
+
+        /**
+         * ============================================================================
+         * 3. RENDERING, DUMP INSPECTION, CLIPBOARD & DOWNLOAD HELPERS
+         * ============================================================================
+         */
+        function showToast(message) {
+            if (!el.toast || !el.toastText) return;
+            el.toastText.textContent = message;
+            el.toast.classList.remove('opacity-0', 'translate-y-3');
+            el.toast.classList.add('opacity-100', 'translate-y-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.toast.classList.add('opacity-0', 'translate-y-3');
+                el.toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        function setKeyActionButtonsEnabled(enabled) {
+            el.copyAllBtn.disabled = !enabled;
+            el.downloadKeysBtn.disabled = !enabled;
+            el.downloadEmlBtn.disabled = !enabled;
+            el.buildTemplateDumpBtn.disabled = !enabled;
+        }
+
+        function triggerFileDownload(filename, content, isBinary = false) {
+            const blob = isBinary
+                ? new Blob([content], { type: 'application/octet-stream' })
+                : new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Downloaded ${filename}`);
+        }
+
+        /**
+         * Exports the complete self-contained HTML application so the user can host or open it directly on Android Chrome
+         */
+        function downloadStandaloneHtmlApp() {
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'skylanders_nfc_scanner.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Downloaded skylanders_nfc_scanner.html');
+        }
+
+        function initToyPresetDropdown() {
+            const entries = Object.entries(SKYLANDER_TOY_IDS).sort((a, b) => Number(a[0]) - Number(b[0]));
+            for (const [idStr, name] of entries) {
+                const idNum = Number(idStr);
+                const opt = document.createElement('option');
+                opt.value = String(idNum);
+                opt.textContent = `0x${idNum.toString(16).toUpperCase().padStart(4, '0')} — ${name}`;
+                el.toyPresetSelect.appendChild(opt);
+            }
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            const fallbackCopy = () => {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(successMsg);
+                } catch (err) {
+                    showToast('Unable to copy to clipboard');
+                }
+                document.body.removeChild(textarea);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast(successMsg))
+                    .catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        }
+
+        function showNfcBanner(type, htmlContent) {
+            el.nfcMessageBox.classList.remove(
+                'hidden',
+                'bg-cyan-500/10', 'border-cyan-500/30', 'text-cyan-100',
+                'bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-100',
+                'bg-rose-500/10', 'border-rose-500/30', 'text-rose-100'
+            );
+            if (type === 'success') {
+                el.nfcMessageBox.classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-100');
+            } else if (type === 'error') {
+                el.nfcMessageBox.classList.add('bg-rose-500/10', 'border-rose-500/30', 'text-rose-100');
+            } else {
+                el.nfcMessageBox.classList.add('bg-cyan-500/10', 'border-cyan-500/30', 'text-cyan-100');
+            }
+            el.nfcMessageBox.innerHTML = htmlContent;
+        }
+
+        function renderNdefRecords(records) {
+            if (!records || records.length === 0) {
+                el.ndefRecordsBox.classList.add('hidden');
+                el.ndefRecordsList.innerHTML = '';
+                return;
+            }
+            el.ndefRecordsBox.classList.remove('hidden');
+            el.ndefCountBadge.textContent = `${records.length} record${records.length === 1 ? '' : 's'}`;
+            const decoder = new TextDecoder();
+            el.ndefRecordsList.innerHTML = records.map((rec, idx) => {
+                let preview = '';
+                try {
+                    if (rec.data) {
+                        preview = decoder.decode(rec.data).replace(/[^\x20-\x7E]/g, '.');
+                    }
+                } catch (e) {
+                    preview = '[Binary payload]';
+                }
+                return `
+                    <div class="rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-2">
+                        <span class="text-cyan-300">#${idx + 1} (${rec.recordType || 'unknown'})</span>
+                        <span class="text-slate-300 truncate">${preview || '(empty)'}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSectorCards(keys) {
+            const list = keys && keys.length === 16 ? keys : Array(16).fill('------------');
+            el.sectorsGrid.innerHTML = list.map((key, sector) => {
+                const secStr = sector.toString().padStart(2, '0');
+                const isReady = key !== '------------';
+                const badgeText = sector === 0 ? 'FIXED' : 'CRC48';
+                const badgeClass = sector === 0
+                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                    : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/25';
+                return `
+                    <div class="rounded-xl bg-slate-950/90 border border-slate-800 hover:border-slate-700 px-3.5 py-2.5 flex items-center justify-between gap-2 transition-colors">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-xs font-mono font-semibold text-slate-400">S${secStr}</span>
+                            <span class="font-mono text-sm font-bold tracking-wider ${isReady ? 'text-white' : 'text-slate-600'} truncate">${key}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded border ${badgeClass}">${badgeText}</span>
+                            <button type="button" data-copy-key="${key}" data-sector="${secStr}" ${isReady ? '' : 'disabled'}
+                                class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:pointer-events-none text-slate-300 hover:text-cyan-300 transition-colors cursor-pointer"
+                                title="Copy Sector ${secStr} Key A">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleUidUpdate(rawInput, fromNfc = false) {
+            const cleaned = (rawInput || '').replace(/[^0-9a-fA-F]/g, '').toUpperCase().slice(0, 8);
+            el.uidInput.value = cleaned;
+            el.uidCharCount.textContent = `${cleaned.length}/8`;
+
+            if (cleaned.length > 0) {
+                el.clearUidBtn.classList.remove('hidden');
+            } else {
+                el.clearUidBtn.classList.add('hidden');
+            }
+
+            if (cleaned.length === 8) {
+                currentUid = cleaned;
+                currentKeys = deriveAllKeys(cleaned);
+                setKeyActionButtonsEnabled(true);
+                renderSectorCards(currentKeys);
+                el.uidValidationMsg.innerHTML = `
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    <span class="text-emerald-300">Valid 4-byte UID (${cleaned.match(/.{2}/g).join(':')}) — All 16 Sector Key A values derived${fromNfc ? ' via Web NFC' : ''}.</span>
+                `;
+                if (currentDumpBuffer) {
+                    updateSkylanderInspectorMetadata(currentDumpBuffer);
+                }
+            } else {
+                currentUid = '';
+                currentKeys = [];
+                setKeyActionButtonsEnabled(false);
+                renderSectorCards([]);
+                el.uidValidationMsg.innerHTML = `
+                    <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                    <span>${cleaned.length === 0 ? 'Waiting for 4-byte (8-character) hexadecimal UID...' : `Need ${8 - cleaned.length} more hex character${8 - cleaned.length === 1 ? '' : 's'}...`}</span>
+                `;
+            }
+        }
+
+        function renderHexDumpGrid(buf) {
+            const sectorsHtml = [];
+            for (let sector = 0; sector < 16; sector++) {
+                const rows = [];
+                for (let blk = 0; blk < 4; blk++) {
+                    const absBlk = sector * 4 + blk;
+                    const offset = absBlk * 16;
+                    const isTrailer = blk === 3;
+                    let bytesHtml = '';
+                    let asciiStr = '';
+
+                    for (let i = 0; i < 16; i++) {
+                        const byteVal = buf[offset + i];
+                        const hexByte = byteVal.toString(16).padStart(2, '0').toUpperCase();
+                        asciiStr += (byteVal >= 32 && byteVal <= 126) ? String.fromCharCode(byteVal) : '.';
+
+                        let colorClass = 'text-slate-300';
+                        if (isTrailer) {
+                            if (i < 6) colorClass = 'text-cyan-300 font-semibold';
+                            else if (i < 10) colorClass = 'text-amber-300 font-semibold';
+                            else colorClass = 'text-slate-400';
+                        } else if (absBlk === 0 && i < 5) {
+                            colorClass = 'text-emerald-300 font-semibold';
+                        }
+                        bytesHtml += `<span class="${colorClass}">${hexByte}</span> `;
+                    }
+
+                    const safeAscii = asciiStr.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    rows.push(`
+                        <div data-edit-block="${absBlk}" title="Click to edit Block ${absBlk.toString().padStart(2, '0')}"
+                            class="flex items-center justify-between gap-2 px-2 py-1 rounded hover:bg-slate-800/80 cursor-pointer transition-colors">
+                            <span class="text-[10px] text-slate-500 shrink-0">B${absBlk.toString().padStart(2, '0')}</span>
+                            <span class="text-[11px] tracking-tight overflow-x-auto whitespace-nowrap">${bytesHtml.trim()}</span>
+                            <span class="hidden sm:inline text-[10px] text-slate-500 shrink-0">${safeAscii}</span>
+                        </div>
+                    `);
+                }
+
+                sectorsHtml.push(`
+                    <div class="rounded-lg bg-slate-900/60 border border-slate-800/90 p-2 space-y-1">
+                        <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-2 pb-0.5 border-b border-slate-800/70">
+                            Sector ${sector.toString().padStart(2, '0')}
+                        </div>
+                        ${rows.join('')}
+                    </div>
+                `);
+            }
+            el.hexDumpContainer.innerHTML = sectorsHtml.join('');
+        }
+
+        function updateSkylanderInspectorMetadata(buf) {
+            const uidHex = Array.from(buf.slice(0, 4))
+                .map(b => b.toString(16).padStart(2, '0').toUpperCase())
+                .join('');
+            const expectedBcc = (buf[0] ^ buf[1] ^ buf[2] ^ buf[3]) & 0xff;
+            const actualBcc = buf[4];
+            const bccOk = expectedBcc === actualBcc;
+
+            el.metaUidBcc.textContent = `${uidHex} / ${actualBcc.toString(16).padStart(2, '0').toUpperCase()} (${bccOk ? 'OK' : 'MISMATCH'})`;
+
+            // Block 1 (offset 16): Toy Type ID (bytes 0..1 LE), Variant ID (bytes 12..13 LE)
+            const toyId = buf[16] | (buf[17] << 8);
+            const variantId = buf[28] | (buf[29] << 8);
+            const charName = SKYLANDER_TOY_IDS[toyId] || 'Custom / Unknown Skylander';
+
+            el.inspectedCharName.textContent = charName;
+            el.metaToyId.textContent = `0x${toyId.toString(16).toUpperCase().padStart(4, '0')} (${toyId})`;
+            el.metaVariantId.textContent = `0x${variantId.toString(16).toUpperCase().padStart(4, '0')}`;
+
+            // Verify all 16 sector trailer Key A bytes against derived keys for this UID
+            const expectedKeys = deriveAllKeys(uidHex);
+            let matchedSectors = 0;
+            for (let s = 0; s < 16; s++) {
+                const trailerOff = s * 64 + 48;
+                const trailerKey = Array.from(buf.slice(trailerOff, trailerOff + 6))
+                    .map(b => b.toString(16).padStart(2, '0').toUpperCase())
+                    .join('');
+                if (trailerKey === expectedKeys[s]) matchedSectors++;
+            }
+
+            el.keyVerifyBadge.classList.remove(
+                'border-emerald-500/40', 'text-emerald-300', 'bg-emerald-500/10',
+                'border-amber-500/40', 'text-amber-300', 'bg-amber-500/10'
+            );
+            if (matchedSectors === 16) {
+                el.keyVerifyBadge.classList.add('border-emerald-500/40', 'text-emerald-300', 'bg-emerald-500/10');
+                el.keyVerifyBadge.textContent = '16/16 Trailer Keys Verified';
+            } else {
+                el.keyVerifyBadge.classList.add('border-amber-500/40', 'text-amber-300', 'bg-amber-500/10');
+                el.keyVerifyBadge.textContent = `${matchedSectors}/16 Trailer Keys Match`;
+            }
+        }
+
+        function loadDumpBuffer(buf, sourceLabel) {
+            currentDumpBuffer = buf;
+            el.dumpSourceBadge.textContent = sourceLabel;
+            el.dumpSourceBadge.classList.remove('text-slate-400', 'border-slate-700');
+            el.dumpSourceBadge.classList.add('text-emerald-300', 'border-emerald-500/40', 'bg-emerald-500/10');
+            el.skylanderInspectorCard.classList.remove('hidden');
+
+            const dumpUid = Array.from(buf.slice(0, 4))
+                .map(b => b.toString(16).padStart(2, '0').toUpperCase())
+                .join('');
+            if (dumpUid && dumpUid !== '00000000' && dumpUid !== currentUid) {
+                handleUidUpdate(dumpUid, false);
+            }
+
+            updateSkylanderInspectorMetadata(buf);
+            renderHexDumpGrid(buf);
+        }
+
+        /**
+         * ============================================================================
+         * 4. WEB NFC API (NDEFReader) INTEGRATION
+         * ============================================================================
+         */
+        function initWebNfcSupportCheck() {
+            const inIframe = isRunningInIframe();
+            if (inIframe && el.iframeWarningBanner) {
+                el.iframeWarningBanner.classList.remove('hidden');
+            }
+
+            if ('NDEFReader' in window) {
+                if (inIframe) {
+                    el.nfcSupportDot.className = 'w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]';
+                    el.nfcSupportText.textContent = 'Iframe Blocked (Open Top-Level)';
+                    el.nfcSupportBadge.classList.add('border-amber-500/40', 'text-amber-200');
+                } else {
+                    el.nfcSupportDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+                    el.nfcSupportText.textContent = 'Web NFC Ready';
+                    el.nfcSupportBadge.classList.add('border-emerald-500/30', 'text-emerald-200');
+                }
+            } else {
+                el.nfcSupportDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                el.nfcSupportText.textContent = 'Manual Mode (No Web NFC)';
+                el.nfcSupportBadge.classList.add('border-amber-500/30', 'text-amber-200');
+            }
+        }
+
+        function setScanningVisualState(scanning) {
+            isScanning = scanning;
+            if (scanning) {
+                el.scanStatusText.textContent = 'SCANNING...';
+                el.scanPulseDot.className = 'w-2 h-2 rounded-full bg-cyan-400 animate-ping';
+                el.scanStatusPill.classList.add('border-cyan-500/50', 'text-cyan-300');
+                el.nfcScanBtnLabel.textContent = 'Listening for Skylander Figure...';
+            } else {
+                el.scanStatusText.textContent = 'IDLE';
+                el.scanPulseDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+                el.scanStatusPill.classList.remove('border-cyan-500/50', 'text-cyan-300');
+                el.nfcScanBtnLabel.textContent = 'Tap Skylanders Figure (Web NFC)';
+            }
+        }
+
+        async function startNfcScan() {
+            if (!('NDEFReader' in window)) {
+                showNfcBanner(
+                    'error',
+                    '<strong>Web NFC Unavailable:</strong> Your current browser or device does not expose <code class="font-mono">NDEFReader</code>. Use <strong>Chrome on Android</strong> over HTTPS to scan figures directly, or enter/paste your 8-character UID manually below.'
+                );
+                return;
+            }
+
+            if (isRunningInIframe()) {
+                if (el.iframeWarningBanner) {
+                    el.iframeWarningBanner.classList.remove('hidden');
+                }
+                showNfcBanner(
+                    'error',
+                    '<strong>Top-Level Browsing Context Required:</strong> Web NFC cannot run inside an embedded preview <code class="font-mono">&lt;iframe&gt;</code>. Click <strong>"Open in Top-Level Tab"</strong> or <strong>"Download Standalone HTML"</strong> above to scan your Skylander on Android Chrome.'
+                );
+                return;
+            }
+
+            try {
+                if (!ndefReader) {
+                    ndefReader = new NDEFReader();
+                    ndefReader.addEventListener('reading', (event) => {
+                        const rawSerial = event.serialNumber || '';
+                        const cleanSerial = rawSerial.replace(/[^0-9a-fA-F]/g, '').toUpperCase();
+                        const records = event.message && event.message.records ? event.message.records : [];
+                        renderNdefRecords(records);
+
+                        if (cleanSerial.length >= 8) {
+                            const uid4 = cleanSerial.slice(0, 8);
+                            handleUidUpdate(uid4, true);
+                            showNfcBanner(
+                                'success',
+                                `<strong>Figure Captured!</strong> Serial Number: <code class="font-mono text-cyan-300">${rawSerial}</code> &rarr; 4-Byte UID <code class="font-mono text-amber-300">${uid4}</code>.`
+                            );
+                            showToast(`Scanned Skylander UID: ${uid4}`);
+                        } else {
+                            showNfcBanner(
+                                'error',
+                                `<strong>Tag Read Without 4-Byte UID:</strong> Received serial <code class="font-mono">${rawSerial || '(none)'}</code>. Enter the 8-hex-char UID manually below.`
+                            );
+                        }
+                    });
+
+                    ndefReader.addEventListener('readingerror', () => {
+                        showNfcBanner(
+                            'error',
+                            '<strong>NFC Read Error:</strong> Keep the Skylander figure steady on the back of your phone until the scan completes.'
+                        );
+                    });
+                }
+
+                await ndefReader.scan();
+                setScanningVisualState(true);
+                showNfcBanner(
+                    'info',
+                    '<strong>NFC Reader Active:</strong> Place your Skylander figure on the Portal (the NFC coil area on the back of your Android phone).'
+                );
+            } catch (error) {
+                setScanningVisualState(false);
+                const errMsg = error && error.message ? error.message : '';
+                if (errMsg.toLowerCase().includes('top-level browsing context') || error.name === 'SecurityError') {
+                    if (el.iframeWarningBanner) {
+                        el.iframeWarningBanner.classList.remove('hidden');
+                    }
+                    showNfcBanner(
+                        'error',
+                        '<strong>Blocked by Embedded Iframe:</strong> Chrome restricts <code class="font-mono">NDEFReader.scan()</code> to top-level HTTPS/localhost tabs. Use <strong>"Open in Top-Level Tab"</strong> or <strong>"Download Standalone HTML"</strong> above.'
+                    );
+                } else if (error.name === 'NotAllowedError') {
+                    showNfcBanner(
+                        'error',
+                        '<strong>NFC Permission Denied:</strong> Please allow NFC access in Chrome site permissions and make sure NFC is turned on in Android Settings.'
+                    );
+                } else if (error.name === 'NotSupportedError') {
+                    showNfcBanner(
+                        'error',
+                        '<strong>NFC Hardware Disabled:</strong> Please enable NFC in your Android quick settings panel and try again.'
+                    );
+                } else {
+                    showNfcBanner(
+                        'error',
+                        `<strong>NFC Scan Error:</strong> ${errMsg || 'Unable to start NFC scan.'}`
+                    );
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 5. EVENT LISTENERS & INITIALIZATION
+         * ============================================================================
+         */
+        el.openTopLevelTabBtn.addEventListener('click', () => {
+            const win = window.open(window.location.href, '_blank', 'noopener,noreferrer');
+            if (!win) {
+                showToast('Pop-up blocked — use Download Standalone HTML instead');
+            }
+        });
+
+        el.downloadStandaloneHtmlBtn.addEventListener('click', downloadStandaloneHtmlApp);
+
+        el.nfcScanBtn.addEventListener('click', startNfcScan);
+
+        el.uidInput.addEventListener('input', (e) => {
+            handleUidUpdate(e.target.value, false);
+        });
+
+        el.clearUidBtn.addEventListener('click', () => {
+            handleUidUpdate('', false);
+            el.uidInput.focus();
+        });
+
+        el.sampleUidBtn.addEventListener('click', () => {
+            const sample = SAMPLE_UIDS[sampleIndex % SAMPLE_UIDS.length];
+            sampleIndex++;
+            handleUidUpdate(sample, false);
+            showToast(`Loaded sample UID: ${sample}`);
+        });
+
+        // Delegate individual key copy button clicks
+        el.sectorsGrid.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-copy-key]');
+            if (!btn) return;
+            const key = btn.getAttribute('data-copy-key');
+            const sector = btn.getAttribute('data-sector');
+            copyTextToClipboard(key, `Copied Sector ${sector} Key A: ${key}`);
+        });
+
+        el.copyAllBtn.addEventListener('click', () => {
+            if (currentKeys.length !== 16) return;
+            const text = currentKeys.join('\n');
+            copyTextToClipboard(text, 'Copied all 16 Key A values (MCT-ready)');
+        });
+
+        el.downloadKeysBtn.addEventListener('click', () => {
+            if (currentKeys.length !== 16 || !currentUid) return;
+            const header = `# Skylanders MIFARE Classic 1K Key A File (UID: ${currentUid})\n# Generated by Skylanders NFC Key & UID Scanner (tnp3xxx)\n`;
+            const content = header + currentKeys.join('\n') + '\n';
+            triggerFileDownload(`${currentUid}_skylanders.keys`, content);
+        });
+
+        el.downloadEmlBtn.addEventListener('click', () => {
+            if (currentKeys.length !== 16 || !currentUid) return;
+            const emlContent = buildEmlTemplate(currentUid, currentKeys);
+            triggerFileDownload(`${currentUid}_skylanders.eml`, emlContent);
+        });
+
+        // Build 1024-byte template .dump directly from current UID + derived keys
+        el.buildTemplateDumpBtn.addEventListener('click', () => {
+            if (currentKeys.length !== 16 || !currentUid) return;
+            const buf = createTemplateDumpBuffer(currentUid, currentKeys);
+            loadDumpBuffer(buf, `TEMPLATE (${currentUid})`);
+            showToast(`Built 1024-byte template .dump for ${currentUid}`);
+        });
+
+        // Load .dump / .bin / .mct / .eml file from device
+        el.dumpFileInput.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+                const arrayBuf = await file.arrayBuffer();
+                if (arrayBuf.byteLength === 1024) {
+                    loadDumpBuffer(new Uint8Array(arrayBuf), `BINARY: ${file.name}`);
+                    showToast(`Loaded 1024-byte binary dump: ${file.name}`);
+                } else {
+                    const text = new TextDecoder().decode(arrayBuf);
+                    const parsedBuf = parseTextDumpToBuffer(text);
+                    loadDumpBuffer(parsedBuf, `PARSED: ${file.name}`);
+                    showToast(`Parsed 1024-byte dump from ${file.name}`);
+                }
+            } catch (err) {
+                showToast(`Dump load failed: ${err.message}`);
+            } finally {
+                el.dumpFileInput.value = '';
+            }
+        });
+
+        // Paste MCT / Hex dump panel controls
+        el.togglePasteDumpBtn.addEventListener('click', () => {
+            el.pasteDumpPanel.classList.toggle('hidden');
+        });
+        el.closePasteDumpBtn.addEventListener('click', () => {
+            el.pasteDumpPanel.classList.add('hidden');
+        });
+        el.parsePastedDumpBtn.addEventListener('click', () => {
+            const raw = el.pasteDumpTextarea.value.trim();
+            if (!raw) {
+                showToast('Paste an MCT or hex dump first');
+                return;
+            }
+            try {
+                const parsedBuf = parseTextDumpToBuffer(raw);
+                loadDumpBuffer(parsedBuf, 'PASTED HEX DUMP');
+                el.pasteDumpPanel.classList.add('hidden');
+                showToast('Parsed 1024-byte Skylander dump');
+            } catch (err) {
+                showToast(err.message);
+            }
+        });
+
+        // Toy Type ID preset selector (updates Block 1 bytes 0..1)
+        el.toyPresetSelect.addEventListener('change', (e) => {
+            if (!currentDumpBuffer || e.target.value === '') return;
+            const toyId = parseInt(e.target.value, 10);
+            currentDumpBuffer[16] = toyId & 0xff;
+            currentDumpBuffer[17] = (toyId >> 8) & 0xff;
+            loadDumpBuffer(currentDumpBuffer, el.dumpSourceBadge.textContent);
+            showToast(`Set Toy Type ID to ${SKYLANDER_TOY_IDS[toyId]}`);
+        });
+
+        // Inline hex block editor (replaces block row with 32-char hex input)
+        el.hexDumpContainer.addEventListener('click', (e) => {
+            const row = e.target.closest('[data-edit-block]');
+            if (!row || !currentDumpBuffer || row.querySelector('input')) return;
+            const blkIdx = parseInt(row.getAttribute('data-edit-block'), 10);
+            const offset = blkIdx * 16;
+            let currentHex = '';
+            for (let i = 0; i < 16; i++) {
+                currentHex += currentDumpBuffer[offset + i].toString(16).padStart(2, '0').toUpperCase();
+            }
+
+            row.innerHTML = `
+                <div class="flex items-center gap-2 w-full">
+                    <span class="text-[10px] text-amber-400 shrink-0">B${blkIdx.toString().padStart(2, '0')}</span>
+                    <input type="text" maxlength="32" value="${currentHex}"
+                        class="flex-1 bg-slate-950 border border-cyan-400 rounded px-2 py-0.5 font-mono text-[11px] text-white uppercase outline-none" />
+                    <button type="button" class="px-2 py-0.5 rounded bg-cyan-500 text-slate-950 font-sans font-semibold text-[11px] cursor-pointer">Save</button>
+                </div>`;
+            const input = row.querySelector('input');
+            const saveBtn = row.querySelector('button');
+            input.focus();
+            input.select();
+
+            const commitEdit = () => {
+                const cleaned = input.value.replace(/[^0-9a-fA-F]/g, '').toUpperCase();
+                if (cleaned.length === 32) {
+                    for (let i = 0; i < 16; i++) {
+                        currentDumpBuffer[offset + i] = parseInt(cleaned.slice(i * 2, i * 2 + 2), 16);
+                    }
+                    loadDumpBuffer(currentDumpBuffer, 'EDITED IN BROWSER');
+                    showToast(`Updated Block ${blkIdx.toString().padStart(2, '0')}`);
+                } else {
+                    showToast('Block must be exactly 32 hex characters (16 bytes)');
+                    renderHexDumpGrid(currentDumpBuffer);
+                }
+            };
+
+            saveBtn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                commitEdit();
+            });
+            input.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') commitEdit();
+                if (ev.key === 'Escape') renderHexDumpGrid(currentDumpBuffer);
+            });
+        });
+
+        // Export 1024-byte raw binary .dump
+        el.exportBinaryDumpBtn.addEventListener('click', () => {
+            if (!currentDumpBuffer) return;
+            const uidStr = currentUid || 'SKYLANDER';
+            const toyId = currentDumpBuffer[16] | (currentDumpBuffer[17] << 8);
+            const charSlug = (SKYLANDER_TOY_IDS[toyId] || 'skylander')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '_');
+            triggerFileDownload(`${uidStr}_${charSlug}.dump`, currentDumpBuffer, true);
+        });
+
+        // Export MIFARE Classic Tool (.mct) text dump
+        el.exportMctDumpBtn.addEventListener('click', () => {
+            if (!currentDumpBuffer) return;
+            const uidStr = currentUid || 'SKYLANDER';
+            triggerFileDownload(`${uidStr}_skylander.mct`, bufferToMctText(currentDumpBuffer), false);
+        });
+
+        // Export populated 64-line .eml hex dump
+        el.exportPopulatedEmlBtn.addEventListener('click', () => {
+            if (!currentDumpBuffer) return;
+            const uidStr = currentUid || 'SKYLANDER';
+            triggerFileDownload(`${uidStr}_skylander.eml`, bufferToEmlText(currentDumpBuffer), false);
+        });
+
+        // Initial boot
+        initWebNfcSupportCheck();
+        initToyPresetDropdown();
+        renderSectorCards([]);
+    </script>
+</body>
+</html>
