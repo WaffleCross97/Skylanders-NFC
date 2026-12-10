@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Skylanders NFC</string>
+    <string name="title_studio">Skylanders NFC Studio</string>
+    <string name="subtitle_studio">MifareClassic CRC-48 Dumper &amp; GitHub Sync</string>
+    <string name="card_website_title">GitHub Pages Site Check</string>
+    <string name="website_default_status">Checking https://wafflecross97.github.io/Skylanders-NFC/…</string>
+    <string name="btn_check_website">Check Website Status</string>
+    <string name="card_token_title">GitHub Personal Access Token</string>
+    <string name="token_description">Requires fine-grained contents write permission for wafflecross97/Skylanders-NFC</string>
+    <string name="token_hint">github_pat_…</string>
+    <string name="btn_save_token">Save Token</string>
+    <string name="token_not_set">Token not set</string>
+    <string name="token_saved_format">Token saved: %1$s</string>
+    <string name="website_checking">Checking %1$s…</string>
+    <string name="website_status_format">Site Status: %1$s</string>
+    <string name="card_nfc_title">NFC Tag Scanner &amp; Dumper</string>
+    <string name="nfc_default_status">Ready for NFC scan. Tap a Skylanders figure against device.</string>
+    <string name="nfc_unsupported">NFC is not supported on this device.</string>
+    <string name="nfc_disabled">NFC is disabled in system settings.</string>
+    <string name="nfc_ready">NFC active. Hold a Skylanders figure near device.</string>
+    <string name="nfc_processing_uid">Processing Tag UID: %1$s…</string>
+    <string name="nfc_read_completed">Read Tag UID %1$s completed.</string>
+    <string name="btn_test_dump_upload">Create &amp; Upload Test Dump (Simulated NFC)</string>
+    <string name="card_logs_title">Execution Log</string>
+    <string name="logs_initial">App initialized.\n</string>
+    <string name="log_entry_format">[%1$s] %2$s\n%3$s</string>
+</resources>
