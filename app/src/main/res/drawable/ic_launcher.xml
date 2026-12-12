@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Background -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M0,0h108v108h-108z"/>
+
+    <!-- Toy Portal Base -->
+    <path
+        android:fillColor="#312E81"
+        android:pathData="M54,64c-16.57,0 -30,4.03 -30,9c0,4.97 13.43,9 30,9s30,-4.03 30,-9c0,-4.97 -13.43,-9 -30,-9z" />
+
+    <path
+        android:fillColor="#1E1B4B"
+        android:pathData="M54,66c-13.25,0 -24,3.13 -24,7c0,3.87 10.75,7 24,7s24,-3.13 24,-7c0,-3.87 -10.75,-7 -24,-7z" />
+
+    <path
+        android:fillColor="#6366F1"
+        android:pathData="M54,68c-10.8,0 -19.5,2.43 -19.5,5.4c0,2.97 8.7,5.4 19.5,5.4s19.5,-2.43 19.5,-5.4c0,-2.97 -8.7,-5.4 -19.5,-5.4zM54,77c-9.1,0 -16.5,-1.9 -16.5,-3.6c0,-1.7 7.4,-3.6 16.5,-3.6s16.5,1.9 16.5,3.6c0,1.7 -7.4,3.6 -16.5,3.6z" />
+
+    <!-- Central Glowing NFC Crystal Gem -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M54,44 L62,54 L54,64 L46,54 Z" />
+
+    <path
+        android:fillColor="#A5F3FC"
+        android:pathData="M54,47 L58,54 L54,61 L50,54 Z" />
+
+    <!-- NFC Signal Arcs -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M40,40 C36,35 36,27 40,22 L43,24 C40,28 40,34 43,38 Z" />
+
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M68,40 L65,38 C68,34 68,28 65,24 L68,22 C72,27 72,35 68,40 Z" />
+
+    <path
+        android:fillColor="#818CF8"
+        android:pathData="M34,44 C28,37 28,25 34,18 L37,20 C32,26 32,36 37,42 Z" />
+
+    <path
+        android:fillColor="#818CF8"
+        android:pathData="M74,44 L71,42 C76,36 76,26 71,20 L74,18 C80,25 80,37 74,44 Z" />
+
+    <!-- Stylized NFC 'N' Emblem -->
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M54,23 L58,23 C59.7,23 61,24.3 61,26 L61,35 L58,35 L58,27.5 L55,35 L53,35 L50,27.5 L50,35 L47,35 L47,26 C47,24.3 48.3,23 50,23 L54,23 Z" />
+
+</vector>

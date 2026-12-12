@@ -26,12 +26,18 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
+
+    enum class TagType(val folderName: String, val displayName: String) {
+        SKYLANDERS("dumps", "Skylanders"),
+        DISNEY_INFINITY("disney_infinity", "Disney Infinity")
+    }
 
     private lateinit var binding: ActivityMainBinding
     private var nfcAdapter: NfcAdapter? = null
@@ -43,14 +49,14 @@ class MainActivity : AppCompatActivity() {
         .build()
 
     companion object {
-        private const val TAG = "SkylandersNFC"
+        private const val TAG = "ToysToLifeNFC"
         private const val PREFS_NAME = "skylanders_prefs"
         private const val KEY_GITHUB_TOKEN = "github_token"
         private const val TARGET_WEBSITE = "https://wafflecross97.github.io/Skylanders-NFC/"
         private const val GITHUB_REPO_OWNER = "wafflecross97"
         private const val GITHUB_REPO_NAME = "Skylanders-NFC"
 
-        // tnp3xxx constants
+        // Skylanders tnp3xxx constants
         private const val CRC_POLY = 0x42f0e1eba9ea3693L
         private const val CRC_MSB = 0x800000000000L
         private const val CRC_TRIM = 0xFFFFFFFFFFFFL
@@ -118,7 +124,7 @@ class MainActivity : AppCompatActivity() {
             log("NFC is currently disabled.")
         } else {
             binding.tvNfcStatus.text = getString(R.string.nfc_ready)
-            log("NFC Adapter ready.")
+            log("NFC Adapter ready for Skylanders and Disney Infinity figures.")
         }
     }
 
@@ -150,6 +156,10 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnTestDumpUpload.setOnClickListener {
             performTestDumpAndUpload()
+        }
+
+        binding.btnTestDisneyDumpUpload.setOnClickListener {
+            performDisneyTestDumpAndUpload()
         }
     }
 
@@ -204,22 +214,32 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun detectTagType(uidBytes: ByteArray): TagType {
+        return if (uidBytes.size == 7) {
+            TagType.DISNEY_INFINITY
+        } else {
+            TagType.SKYLANDERS
+        }
+    }
+
     private fun processNfcTag(tag: Tag) {
         val uidBytes = tag.id ?: return
         val uidHex = bytesToHex(uidBytes).uppercase(Locale.US)
-        log("Discovered NFC Tag with UID: $uidHex")
-        binding.tvNfcStatus.text = getString(R.string.nfc_processing_uid, uidHex)
+        val tagType = detectTagType(uidBytes)
+
+        log("Discovered NFC Tag (${tagType.displayName}) with UID: $uidHex")
+        binding.tvNfcStatus.text = getString(R.string.nfc_processing_uid, tagType.displayName, uidHex)
 
         lifecycleScope.launch {
             val (dumpData, logMsg) = withContext(Dispatchers.IO) {
-                readMifareClassicTag(tag, uidBytes)
+                readMifareClassicTag(tag, uidBytes, tagType)
             }
             log(logMsg)
-            binding.tvNfcStatus.text = getString(R.string.nfc_read_completed, uidHex)
+            binding.tvNfcStatus.text = getString(R.string.nfc_read_completed, tagType.displayName, uidHex)
 
             if (dumpData != null && dumpData.size == 1024) {
-                saveDumpLocally(uidHex, dumpData)?.let { savedFile ->
-                    uploadDumpToGitHub(savedFile.name, dumpData)
+                saveDumpLocally(uidHex, dumpData, tagType.folderName)?.let { savedFile ->
+                    uploadDumpToGitHub(savedFile.name, dumpData, tagType.folderName)
                 }
             } else {
                 log("Tag reading failed or did not return 1,024 bytes.")
@@ -227,10 +247,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun readMifareClassicTag(tag: Tag, uidBytes: ByteArray): Pair<ByteArray?, String> {
+    private fun readMifareClassicTag(tag: Tag, uidBytes: ByteArray, tagType: TagType): Pair<ByteArray?, String> {
         val mifare = MifareClassic.get(tag)
         if (mifare == null) {
-            // If MifareClassic tech is not direct, check NfcA or construct template dump from UID
             val nfcA = NfcA.get(tag)
             val nfcAMsg = if (nfcA != null) "NfcA detected (Non-MifareClassic hardware)." else "No MifareClassic support."
             return Pair(null, nfcAMsg)
@@ -238,14 +257,15 @@ class MainActivity : AppCompatActivity() {
 
         val dump = ByteArray(1024)
         val sb = StringBuilder()
-        sb.append("Starting MifareClassic background read for UID ").append(bytesToHex(uidBytes)).append("\n")
+        sb.append("Starting MifareClassic background read [").append(tagType.displayName)
+            .append("] for UID ").append(bytesToHex(uidBytes)).append("\n")
 
         try {
             mifare.connect()
             val sectorCount = mifare.sectorCount.coerceAtMost(16)
 
             for (sector in 0 until sectorCount) {
-                val keyA = calcKeyA(uidBytes, sector)
+                val keyA = calcKeyA(uidBytes, sector, tagType)
                 val authSuccess = mifare.authenticateSectorWithKeyA(sector, keyA)
 
                 if (authSuccess) {
@@ -268,7 +288,6 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     sb.append("Sector ").append(String.format(Locale.US, "%02d", sector))
                         .append(" auth failed. Using derived trailer template.\n")
-                    // Populate trailer block if auth fails
                     val trailerBlockIndex = mifare.sectorToBlock(sector) + mifare.getBlockCountInSector(sector) - 1
                     val trailer = buildTrailerBlock(keyA)
                     System.arraycopy(trailer, 0, dump, trailerBlockIndex * 16, 16)
@@ -285,29 +304,35 @@ class MainActivity : AppCompatActivity() {
     private fun performTestDumpAndUpload() {
         val sampleUidHex = "4A1B2C3D"
         val uidBytes = hexToBytes(sampleUidHex)
-        log("Generating simulated 1,024-byte .dump for UID $sampleUidHex using tnp3xxx.py CRC-48 Key A derivation...")
+        val tagType = TagType.SKYLANDERS
+        log("Generating simulated 1,024-byte .dump for Skylanders UID $sampleUidHex...")
 
-        val dumpData = buildTemplateDump(uidBytes)
-        saveDumpLocally(sampleUidHex, dumpData)?.let { savedFile ->
-            uploadDumpToGitHub(savedFile.name, dumpData)
+        val dumpData = buildTemplateDump(uidBytes, tagType)
+        saveDumpLocally(sampleUidHex, dumpData, tagType.folderName)?.let { savedFile ->
+            uploadDumpToGitHub(savedFile.name, dumpData, tagType.folderName)
         }
     }
 
-    private fun buildTemplateDump(uidBytes: ByteArray): ByteArray {
-        val dump = ByteArray(1024)
-        // Block 0: Manufacturer block
-        val bcc = (uidBytes[0].toInt() xor uidBytes[1].toInt() xor uidBytes[2].toInt() xor uidBytes[3].toInt()).toByte()
-        dump[0] = uidBytes[0]
-        dump[1] = uidBytes[1]
-        dump[2] = uidBytes[2]
-        dump[3] = uidBytes[3]
-        dump[4] = bcc
-        val manuf = byteArrayOf(0x08.toByte(), 0x04.toByte(), 0x00.toByte(), 0x01.toByte(), 0x02.toByte(), 0x03.toByte(), 0x04.toByte(), 0x05.toByte(), 0x06.toByte(), 0x07.toByte(), 0x08.toByte())
-        System.arraycopy(manuf, 0, dump, 5, 11)
+    private fun performDisneyTestDumpAndUpload() {
+        val sampleUidHex = "04123456789ABC"
+        val uidBytes = hexToBytes(sampleUidHex)
+        val tagType = TagType.DISNEY_INFINITY
+        log("Generating simulated 1,024-byte .dump for Disney Infinity UID $sampleUidHex...")
 
-        // Sector Trailers (Block 3, 7, 11, ... 63)
+        val dumpData = buildTemplateDump(uidBytes, tagType)
+        saveDumpLocally(sampleUidHex, dumpData, tagType.folderName)?.let { savedFile ->
+            uploadDumpToGitHub(savedFile.name, dumpData, tagType.folderName)
+        }
+    }
+
+    private fun buildTemplateDump(uidBytes: ByteArray, tagType: TagType): ByteArray {
+        val dump = ByteArray(1024)
+        for (i in 0 until uidBytes.size.coerceAtMost(16)) {
+            dump[i] = uidBytes[i]
+        }
+
         for (sector in 0 until 16) {
-            val keyA = calcKeyA(uidBytes, sector)
+            val keyA = calcKeyA(uidBytes, sector, tagType)
             val trailerOffset = ((sector * 4) + 3) * 16
             val trailer = buildTrailerBlock(keyA)
             System.arraycopy(trailer, 0, dump, trailerOffset, 16)
@@ -331,12 +356,43 @@ class MainActivity : AppCompatActivity() {
         return trailer
     }
 
+    private fun calcKeyA(uidBytes: ByteArray, sector: Int, tagType: TagType): ByteArray {
+        return when (tagType) {
+            TagType.SKYLANDERS -> calcKeyASkylanders(uidBytes, sector)
+            TagType.DISNEY_INFINITY -> calcKeyADisneyInfinity(uidBytes)
+        }
+    }
+
     /**
-     * tnp3xxx.py CRC-48 Key A derivation per sector
+     * Disney Infinity Key A derivation per sector
+     * SHA-1 digest over PRE (16 bytes) + UID (7 bytes) + POST (15 bytes)
+     * Key A (6 bytes) = digest[3..0] reversed + digest[7..6] reversed
      */
-    private fun calcKeyA(uidBytes: ByteArray, sector: Int): ByteArray {
+    private fun calcKeyADisneyInfinity(uidBytes: ByteArray): ByteArray {
+        val preBytes = hexToBytes("64B62D4A27B0892EF03F8087994D5FA9")
+        val postBytes = hexToBytes("0019B5CA58B35122F438AA038FEAB3")
+
+        val md = MessageDigest.getInstance("SHA-1")
+        md.update(preBytes)
+        md.update(uidBytes)
+        md.update(postBytes)
+        val digest = md.digest()
+
+        val keyA = ByteArray(6)
+        keyA[0] = digest[3]
+        keyA[1] = digest[2]
+        keyA[2] = digest[1]
+        keyA[3] = digest[0]
+        keyA[4] = digest[7]
+        keyA[5] = digest[6]
+        return keyA
+    }
+
+    /**
+     * Skylanders tnp3xxx.py CRC-48 Key A derivation per sector
+     */
+    private fun calcKeyASkylanders(uidBytes: ByteArray, sector: Int): ByteArray {
         if (sector == 0) {
-            // Fixed Sector 0 Key A: 4B0B20107CCB
             return byteArrayOf(
                 0x4B.toByte(), 0x0B.toByte(), 0x20.toByte(),
                 0x10.toByte(), 0x7C.toByte(), 0xCB.toByte(),
@@ -373,12 +429,12 @@ class MainActivity : AppCompatActivity() {
         return crc
     }
 
-    private fun saveDumpLocally(uidHex: String, dumpData: ByteArray): File? {
+    private fun saveDumpLocally(uidHex: String, dumpData: ByteArray, folderName: String): File? {
         return try {
             val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
             val filename = "${uidHex}_$timestamp.dump"
 
-            val dumpDir = File(filesDir, "dumps")
+            val dumpDir = File(filesDir, folderName)
             if (!dumpDir.exists()) {
                 dumpDir.mkdirs()
             }
@@ -395,7 +451,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun uploadDumpToGitHub(filename: String, dumpData: ByteArray) {
+    private fun uploadDumpToGitHub(filename: String, dumpData: ByteArray, folderName: String) {
         val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
         val token = prefs.getString(KEY_GITHUB_TOKEN, "") ?: ""
 
@@ -406,7 +462,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val base64Content = Base64.encodeToString(dumpData, Base64.NO_WRAP)
-        val uploadUrl = "https://api.github.com/repos/$GITHUB_REPO_OWNER/$GITHUB_REPO_NAME/contents/dumps/$filename"
+        val uploadUrl = "https://api.github.com/repos/$GITHUB_REPO_OWNER/$GITHUB_REPO_NAME/contents/$folderName/$filename"
 
         log("Uploading Base64 .dump to GitHub: PUT $uploadUrl...")
 
@@ -414,7 +470,7 @@ class MainActivity : AppCompatActivity() {
             val (success, message) = withContext(Dispatchers.IO) {
                 try {
                     val jsonBody = JSONObject().apply {
-                        put("message", "Upload NFC dump $filename")
+                        put("message", "Upload NFC dump $folderName/$filename")
                         put("content", base64Content)
                     }
 
@@ -432,7 +488,7 @@ class MainActivity : AppCompatActivity() {
                     httpClient.newCall(request).execute().use { response ->
                         val respStr = response.body?.string() ?: ""
                         if (response.isSuccessful || response.code == 201 || response.code == 200) {
-                            Pair(true, "HTTP ${response.code} Upload Success! File created at dumps/$filename")
+                            Pair(true, "HTTP ${response.code} Upload Success! File created at $folderName/$filename")
                         } else {
                             Pair(false, "HTTP ${response.code} Error: $respStr")
                         }
@@ -444,7 +500,7 @@ class MainActivity : AppCompatActivity() {
 
             log(message)
             if (success) {
-                Toast.makeText(this@MainActivity, "Dump uploaded to GitHub!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@MainActivity, "Dump uploaded to GitHub ($folderName/$filename)!", Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(this@MainActivity, "GitHub Upload Failed: $message", Toast.LENGTH_LONG).show()
             }

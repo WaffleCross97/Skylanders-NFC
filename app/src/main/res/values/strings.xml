@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Skylanders NFC</string>
-    <string name="title_studio">Skylanders NFC Studio</string>
-    <string name="subtitle_studio">MifareClassic CRC-48 Dumper &amp; GitHub Sync</string>
+    <string name="app_name">Toys To Life NFC</string>
+    <string name="title_studio">Toys To Life NFC Studio</string>
+    <string name="subtitle_studio">Toys to Life (Skylanders &amp; Disney Infinity) NFC Dumper &amp; GitHub Sync</string>
     <string name="card_website_title">GitHub Pages Site Check</string>
     <string name="website_default_status">Checking https://wafflecross97.github.io/Skylanders-NFC/…</string>
     <string name="btn_check_website">Check Website Status</string>
@@ -15,13 +15,14 @@
     <string name="website_checking">Checking %1$s…</string>
     <string name="website_status_format">Site Status: %1$s</string>
     <string name="card_nfc_title">NFC Tag Scanner &amp; Dumper</string>
-    <string name="nfc_default_status">Ready for NFC scan. Tap a Skylanders figure against device.</string>
+    <string name="nfc_default_status">Ready for NFC scan. Tap a Toys To Life figure (Skylanders or Disney Infinity) against device.</string>
     <string name="nfc_unsupported">NFC is not supported on this device.</string>
     <string name="nfc_disabled">NFC is disabled in system settings.</string>
-    <string name="nfc_ready">NFC active. Hold a Skylanders figure near device.</string>
-    <string name="nfc_processing_uid">Processing Tag UID: %1$s…</string>
-    <string name="nfc_read_completed">Read Tag UID %1$s completed.</string>
-    <string name="btn_test_dump_upload">Create &amp; Upload Test Dump (Simulated NFC)</string>
+    <string name="nfc_ready">NFC active. Hold a Toys To Life figure near device.</string>
+    <string name="nfc_processing_uid">Processing %1$s Tag UID: %2$s…</string>
+    <string name="nfc_read_completed">Read %1$s Tag UID %2$s completed.</string>
+    <string name="btn_test_dump_upload">Create &amp; Upload Test Skylanders Dump</string>
+    <string name="btn_test_disney_dump_upload">Create &amp; Upload Test Disney Infinity Dump</string>
     <string name="card_logs_title">Execution Log</string>
     <string name="logs_initial">App initialized.\n</string>
     <string name="log_entry_format">[%1$s] %2$s\n%3$s</string>

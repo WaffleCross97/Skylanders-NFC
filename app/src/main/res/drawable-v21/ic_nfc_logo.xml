@@ -1,10 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer Rounded Shield Container -->
     <path
-        android:fillColor="#FF38BDF8"
-        android:pathData="M20,2H4C2.9,2 2,2.9 2,4v16c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V4C22,2.9 21.1,2 20,2zM20,20H4V4h16V20zM18,6h-5c-1.1,0 -2,0.9 -2,2v4c0,1.1 0.9,2 2,2h3v2h-5v2h5c1.1,0 2,-0.9 2,-2v-4c0,-1.1 -0.9,-2 -2,-2h-3V8h5V6z"/>
+        android:fillColor="#0F172A"
+        android:pathData="M24,6h60c9.94,0 18,8.06 18,18v60c0,9.94 -8.06,18 -18,18H24c-9.94,0 -18,-8.06 -18,-18V24c0,-9.94 8.06,-18 18,-18z" />
+
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M24,10h60c7.73,0 14,6.27 14,14v60c0,7.73 -6.27,14 -14,14H24c-7.73,0 -14,-6.27 -14,-14V24c0,-7.73 6.27,-14 14,-14z" />
+
+    <!-- Toy Portal Base Ellipse -->
+    <path
+        android:fillColor="#312E81"
+        android:pathData="M54,64c-22.09,0 -40,5.37 -40,12c0,6.63 17.91,12 40,12s40,-5.37 40,-12c0,-6.63 -17.91,-12 -40,-12z" />
+
+    <path
+        android:fillColor="#1E1B4B"
+        android:pathData="M54,67c-17.67,0 -32,4.03 -32,9c0,4.97 14.33,9 32,9s32,-4.03 32,-9c0,-4.97 -14.33,-9 -32,-9z" />
+
+    <path
+        android:fillColor="#6366F1"
+        android:pathData="M54,69c-14.36,0 -26,3.13 -26,7c0,3.87 11.64,7 26,7s26,-3.13 26,-7c0,-3.87 -11.64,-7 -26,-7zM54,80c-12.15,0 -22,-2.69 -22,-5c0,-2.31 9.85,-5 22,-5s22,2.69 22,5c0,2.31 -9.85,5 -22,5z" />
+
+    <!-- Central Glowing NFC Crystal Gem -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M54,46 L64,57 L54,68 L44,57 Z" />
+
+    <path
+        android:fillColor="#A5F3FC"
+        android:pathData="M54,49 L60,57 L54,65 L48,57 Z" />
+
+    <!-- NFC Signal Waves -->
+    <!-- Inner Waves -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M38,42 C33,36 33,26 38,20 L42,23 C38,28 38,34 42,39 Z" />
+
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M70,42 L66,39 C70,34 70,28 66,23 L70,20 C75,26 75,36 70,42 Z" />
+
+    <!-- Outer Waves -->
+    <path
+        android:fillColor="#818CF8"
+        android:pathData="M30,48 C22,40 22,22 30,14 L34,17 C27,24 27,38 34,45 Z" />
+
+    <path
+        android:fillColor="#818CF8"
+        android:pathData="M78,48 L74,45 C81,38 81,24 74,17 L78,14 C86,22 86,40 78,48 Z" />
+
+    <!-- Stylized NFC 'N' Symbol -->
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M54,20 L60,20 C62.2,20 64,21.8 64,24 L64,36 L60,36 L60,26 L56,36 L52,36 L48,26 L48,36 L44,36 L44,24 C44,21.8 45.8,20 48,20 L54,20 Z" />
+
 </vector>
