@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Skylanders NFC Key &amp; .dump Studio</title>
+  <title>Toys To Life NFC Studio — Skylanders &amp; Disney Infinity</title>
   <style>
     :root {
-      --bg: #0c0f17;
-      --panel: #141926;
-      --panel-2: #1b2234;
-      --border: #2a344d;
+      --bg: #0b0f19;
+      --panel: #131927;
+      --panel-2: #1a2236;
+      --border: #28344e;
+      --border-hover: #3b4c70;
       --text: #eef2ff;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --err: #f87171;
+      --accent-cyan: #38bdf8;
+      --accent-purple: #818cf8;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #f87171;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
@@ -26,60 +27,103 @@
       margin: 0;
       padding: 20px;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #172036 0%, var(--bg) 55%);
+      background: radial-gradient(circle at 50% 0%, #19243d 0%, var(--bg) 60%);
       color: var(--text);
       line-height: 1.5;
+      min-height: 100vh;
     }
 
     .container {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
       display: grid;
-      gap: 16px;
+      gap: 18px;
     }
 
     header {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
+      border-radius: 16px;
+      padding: 20px 24px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 14px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
       gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      border: 1px solid #4338ca;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .brand-icon svg {
+      width: 26px;
+      height: 26px;
+      fill: none;
+      stroke: var(--accent-cyan);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     h1 {
       margin: 0;
-      font-size: 1.35rem;
+      font-size: 1.45rem;
+      font-weight: 700;
       letter-spacing: -0.01em;
+      background: linear-gradient(135deg, #ffffff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .subtitle {
-      margin: 4px 0 0;
+      margin: 2px 0 0;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+    }
+
+    .tag-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     .badge {
       font-family: var(--mono);
-      font-size: 0.78rem;
-      padding: 5px 10px;
+      font-size: 0.76rem;
+      padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--panel-2);
-      color: var(--accent);
+      color: var(--accent-cyan);
     }
+
+    .badge.purple { color: var(--accent-purple); border-color: #4338ca; }
+    .badge.emerald { color: var(--accent-emerald); border-color: #065f46; }
 
     .banner {
       display: none;
-      background: rgba(251, 191, 36, 0.12);
-      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.4);
       color: #fde68a;
-      border-radius: 12px;
-      padding: 14px 16px;
-      font-size: 0.9rem;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.88rem;
     }
 
     .banner.visible { display: block; }
@@ -94,28 +138,29 @@
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
     }
 
     .card h2 {
-      margin: 0 0 12px;
-      font-size: 1.05rem;
+      margin: 0 0 14px;
+      font-size: 1.1rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
     }
 
     .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
     }
 
@@ -124,7 +169,8 @@
       display: block;
       font-size: 0.82rem;
       color: var(--muted);
-      margin-bottom: 5px;
+      margin-bottom: 6px;
+      font-weight: 500;
     }
 
     input[type="text"],
@@ -135,20 +181,21 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 10px 14px;
       font-family: var(--mono);
       font-size: 0.9rem;
       outline: none;
+      transition: border-color 0.15s;
     }
 
     input[type="text"]:focus,
     select:focus,
     textarea:focus {
-      border-color: var(--accent);
+      border-color: var(--accent-cyan);
     }
 
     textarea {
-      min-height: 92px;
+      min-height: 90px;
       resize: vertical;
     }
 
@@ -156,7 +203,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 12px;
       align-items: center;
     }
 
@@ -165,7 +212,7 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 14px;
+      padding: 9px 15px;
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
@@ -173,8 +220,8 @@
     }
 
     button:hover:not(:disabled) {
-      border-color: var(--accent);
-      background: #232d45;
+      border-color: var(--border-hover);
+      background: #222d46;
     }
 
     button:active:not(:disabled) {
@@ -189,17 +236,34 @@
     button.primary {
       background: linear-gradient(135deg, #0284c7, #4f46e5);
       border-color: transparent;
-      color: #fff;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
     }
 
     button.primary:hover:not(:disabled) {
-      filter: brightness(1.08);
+      filter: brightness(1.1);
     }
 
     button.success {
       background: rgba(16, 185, 129, 0.18);
-      border-color: rgba(52, 211, 153, 0.5);
+      border-color: rgba(52, 211, 153, 0.4);
       color: #a7f3d0;
+    }
+
+    button.success:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: var(--accent-emerald);
+    }
+
+    button.purple {
+      background: rgba(129, 140, 248, 0.18);
+      border-color: rgba(129, 140, 248, 0.4);
+      color: #c7d2fe;
+    }
+
+    button.purple:hover:not(:disabled) {
+      background: rgba(129, 140, 248, 0.28);
+      border-color: var(--accent-purple);
     }
 
     .status-line {
@@ -209,14 +273,14 @@
       font-family: var(--mono);
     }
 
-    .status-ok { color: var(--ok); }
-    .status-warn { color: var(--warn); }
-    .status-err { color: var(--err); }
+    .status-ok { color: var(--accent-emerald); }
+    .status-warn { color: var(--accent-amber); }
+    .status-err { color: var(--accent-rose); }
 
     .keys-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 10px;
       margin-top: 12px;
     }
 
@@ -224,7 +288,7 @@
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 11px;
+      padding: 9px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -235,8 +299,8 @@
 
     .key-item button {
       padding: 4px 8px;
-      font-size: 0.75rem;
-      border-radius: 7px;
+      font-size: 0.74rem;
+      border-radius: 6px;
     }
 
     .meta-box {
@@ -247,18 +311,67 @@
       font-family: var(--mono);
       font-size: 0.83rem;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 8px 14px;
     }
 
     .meta-label { color: var(--muted); font-size: 0.74rem; display: block; }
 
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+    }
+
+    .tab-btn.active {
+      background: var(--panel-2);
+      border-color: var(--border);
+      color: var(--accent-cyan);
+    }
+
+    .repo-files-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+
+    .file-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+
+    .file-item button {
+      padding: 3px 8px;
+      font-size: 0.74rem;
+    }
+
     .blocks-wrap {
-      max-height: 420px;
+      max-height: 440px;
       overflow: auto;
       border: 1px solid var(--border);
       border-radius: 10px;
-      margin-top: 12px;
+      margin-top: 14px;
       background: var(--panel-2);
     }
 
@@ -270,8 +383,8 @@
     }
 
     th, td {
-      padding: 6px 10px;
-      border-bottom: 1px solid rgba(42, 52, 77, 0.65);
+      padding: 7px 12px;
+      border-bottom: 1px solid rgba(40, 52, 78, 0.7);
       text-align: left;
       white-space: nowrap;
     }
@@ -279,7 +392,7 @@
     th {
       position: sticky;
       top: 0;
-      background: #101522;
+      background: #0f1524;
       color: var(--muted);
       z-index: 1;
     }
@@ -289,18 +402,18 @@
 
     .toast {
       position: fixed;
-      right: 18px;
-      bottom: 18px;
-      background: #101726;
+      right: 20px;
+      bottom: 20px;
+      background: #111827;
       color: var(--text);
-      border: 1px solid var(--accent);
+      border: 1px solid var(--accent-cyan);
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 11px 16px;
       font-size: 0.86rem;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
       opacity: 0;
       pointer-events: none;
-      transform: translateY(8px);
+      transform: translateY(10px);
       transition: opacity 0.2s, transform 0.2s;
       z-index: 999;
     }
@@ -316,73 +429,108 @@
 <body>
   <div class="container">
     <header>
-      <div>
-        <h1>Skylanders NFC Key &amp; .dump Studio</h1>
-        <p class="subtitle">Web NFC UID scanner, <code>tnp3xxx.py</code> Key A generator, and 1,024-byte MIFARE Classic 1K <code>.dump</code> builder/editor</p>
+      <div class="brand-title">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24">
+            <rect x="2" y="2" width="20" height="20" rx="5" />
+            <path d="M12 6v12M6 12h12" />
+            <circle cx="12" cy="12" r="4" />
+          </svg>
+        </div>
+        <div>
+          <h1>Toys To Life NFC Studio</h1>
+          <p class="subtitle">Skylanders &amp; Disney Infinity Web NFC Scanner, Key Generator &amp; .dump Studio</p>
+        </div>
       </div>
-      <span class="badge">MIFARE Classic 1K · 1024B</span>
+      <div class="tag-badges">
+        <span class="badge">Skylanders (CRC-48)</span>
+        <span class="badge purple">Disney Infinity (SHA-1)</span>
+        <span class="badge emerald">MIFARE Classic 1K</span>
+      </div>
     </header>
 
     <div id="iframeBanner" class="banner" role="alert">
-      <strong>Top-Level Browsing Context Required for Web NFC:</strong> Chrome blocks <code>NDEFReader.scan()</code> inside embedded iframes. Open this page in its own top-level HTTPS tab (or download the standalone HTML file) to scan NFC tags on Android Chrome.
+      <strong>Top-Level Browsing Context Required for Web NFC:</strong> Android Chrome restricts <code>NDEFReader.scan()</code> inside embedded iframes. Open this page directly in a top-level tab to scan NFC tags.
       <div class="banner-actions">
         <button type="button" id="openTopTabBtn">Open in Top-Level Tab</button>
         <button type="button" id="downloadHtmlBtn">Download Standalone HTML</button>
       </div>
     </div>
 
+    <!-- Section 1: NFC Scanner & Tag UID Input -->
     <section class="card">
-      <h2>1. NFC Scan &amp; UID Input</h2>
+      <h2>
+        <span>1. NFC Scan &amp; Tag UID Input</span>
+        <span id="detectedTagBadge" class="badge">Auto-Detecting Tag...</span>
+      </h2>
       <div class="grid-2">
         <div>
-          <label for="uidInput">Tag UID (8 hex characters, e.g., <code>048B9F38</code>)</label>
-          <input id="uidInput" type="text" maxlength="14" placeholder="048B9F38" autocomplete="off" spellcheck="false" />
+          <label for="uidInput">Tag UID (4-byte / 8 hex for Skylanders, 7-byte / 14 hex for Disney Infinity)</label>
+          <input id="uidInput" type="text" maxlength="14" placeholder="e.g. 048B9F38 or 04123456789ABC" autocomplete="off" spellcheck="false" />
           <div class="row">
             <button type="button" id="scanNfcBtn" class="primary">Scan NFC Tag</button>
             <button type="button" id="stopNfcBtn" disabled>Stop Scan</button>
-            <button type="button" id="sampleUidBtn">Sample UID</button>
-            <button type="button" id="quickCreateDumpBtn" class="success" disabled>Create .dump</button>
+            <button type="button" id="sampleSkylandersBtn">Skylanders Sample</button>
+            <button type="button" id="sampleDisneyBtn" class="purple">Disney Infinity Sample</button>
           </div>
-          <div id="nfcStatus" class="status-line">Ready. Enter an 8-hex UID or tap Scan NFC Tag on Chrome for Android.</div>
+          <div id="nfcStatus" class="status-line">Ready. Enter a UID or tap Scan NFC Tag on Chrome for Android.</div>
         </div>
         <div>
-          <div class="field-label">Detected NDEF / Tag Info</div>
+          <div class="field-label">Detected NFC Tag Details</div>
           <div id="ndefRecordsBox" class="meta-box">
+            <div><span class="meta-label">Tag Standard</span><span id="metaTagType">Skylanders (CRC-48)</span></div>
             <div><span class="meta-label">Serial / UID</span><span id="metaSerial">—</span></div>
             <div><span class="meta-label">BCC Checksum</span><span id="metaBcc">—</span></div>
             <div><span class="meta-label">NDEF Records</span><span id="metaNdefCount">0</span></div>
           </div>
-          <div id="ndefDetail" class="status-line">No NDEF payload captured yet (raw MIFARE sectors require MCT/Flipper/Proxmark or a loaded dump).</div>
+          <div id="ndefDetail" class="status-line">No NDEF payload captured yet (raw MIFARE sectors require MCT/Proxmark or loaded dump).</div>
         </div>
       </div>
     </section>
 
+    <!-- Section 2: Key Generator -->
     <section class="card">
       <h2>
-        <span>2. Derived Sector Key A Values (<code>tnp3xxx.py</code>)</span>
-        <span class="badge" id="sector0KeyBadge">Sector 00: 4B0B20107CCB</span>
+        <span>2. Derived Sector Key A Values (<span id="keyAlgoLabel">CRC-48 tnp3xxx</span>)</span>
+        <span class="badge emerald" id="sector0KeyBadge">Sector 00: 4B0B20107CCB</span>
       </h2>
       <div class="row" style="margin-top: 0;">
-        <button type="button" id="copyAllKeysBtn" disabled>Copy All 16 Keys</button>
+        <button type="button" id="copyAllKeysBtn" disabled>Copy All Sector Keys</button>
         <button type="button" id="downloadKeysBtn" disabled>Download .keys</button>
         <button type="button" id="downloadEmlBtn" disabled>Download .eml</button>
       </div>
       <div id="keysGrid" class="keys-grid"></div>
     </section>
 
+    <!-- Section 3: GitHub Repository Dump Browser -->
     <section class="card">
-      <h2>3. Build, Import, Edit &amp; Export 1,024-Byte <code>.dump</code></h2>
+      <h2>
+        <span>3. GitHub Repository Sync &amp; Dumps</span>
+        <button type="button" id="fetchRepoDumpsBtn" class="primary">Fetch Repo Dumps</button>
+      </h2>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabSkylanders">Skylanders (`dumps/`)</button>
+        <button type="button" class="tab-btn" id="tabDisney">Disney Infinity (`disney_infinity/`)</button>
+      </div>
+      <div id="repoFilesContainer" class="repo-files-list">
+        <div style="color: var(--muted); font-size: 0.84rem; padding: 6px;">Click <strong>Fetch Repo Dumps</strong> to load uploaded dumps from <code>wafflecross97/Skylanders-NFC</code>.</div>
+      </div>
+    </section>
+
+    <!-- Section 4: Build, Import, Edit & Export Dumps -->
+    <section class="card">
+      <h2>4. Build, Import, Edit &amp; Export 1,024-Byte <code>.dump</code></h2>
       <div class="grid-3">
         <div>
-          <label for="toyPresetSelect">Character Preset (Optional)</label>
+          <label for="toyPresetSelect">Toy Character Preset</label>
           <select id="toyPresetSelect"></select>
         </div>
         <div>
-          <label for="toyTypeInput">Toy Type ID (Hex or Dec)</label>
+          <label for="toyTypeInput">Toy Type ID (Hex / Dec)</label>
           <input id="toyTypeInput" type="text" value="0x0010" spellcheck="false" />
         </div>
         <div>
-          <label for="toyVariantInput">Variant ID (Hex or Dec)</label>
+          <label for="toyVariantInput">Variant ID (Hex / Dec)</label>
           <input id="toyVariantInput" type="text" value="0x0000" spellcheck="false" />
         </div>
       </div>
@@ -395,11 +543,11 @@
         <input id="dumpFileInput" type="file" class="hidden-input" accept=".dump,.bin,.mct,.eml,.txt" />
       </div>
 
-      <div style="margin-top: 12px;">
+      <div style="margin-top: 14px;">
         <label for="rawDumpPaste">Or Paste Hex / MCT Text Dump</label>
         <textarea id="rawDumpPaste" placeholder="+Sector: 0&#10;048B9F38..."></textarea>
         <div class="row">
-          <button type="button" id="parsePastedDumpBtn">Load Pasted Dump</button>
+          <button type="button" id="parsePastedDumpBtn">Load Pasted Hex Dump</button>
         </div>
       </div>
 
@@ -417,11 +565,11 @@
               <th>Sec</th>
               <th>Blk</th>
               <th>Offset</th>
-              <th>Hex Bytes (Click row to edit)</th>
+              <th>Hex Bytes (Click row to edit block)</th>
             </tr>
           </thead>
           <tbody id="hexTableBody">
-            <tr><td colspan="4" style="color: var(--muted); padding: 14px;">No 1,024-byte dump loaded yet. Enter a UID and click <strong>Create .dump</strong> or import an existing dump file.</td></tr>
+            <tr><td colspan="4" style="color: var(--muted); padding: 16px;">No 1,024-byte dump loaded yet. Enter a UID and click <strong>Create .dump</strong> or import a file above.</td></tr>
           </tbody>
         </table>
       </div>
@@ -431,28 +579,83 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
+    // --- Pure JS Synchronous SHA-1 implementation ---
+    function sha1(bytes) {
+      function rotateLeft(n, s) { return (n << s) | (n >>> (32 - s)); }
+      const len = bytes.length;
+      const wordCount = ((len + 8) >> 6) + 1;
+      const words = new Uint32Array(wordCount * 16);
+      for (let i = 0; i < len; i++) {
+        words[i >> 2] |= bytes[i] << (24 - (i % 4) * 8);
+      }
+      words[len >> 2] |= 0x80 << (24 - (len % 4) * 8);
+      words[words.length - 1] = len * 8;
+
+      let a = 0x67452301, b = 0xefcdab89, c = 0x98badcfe, d = 0x10325476, e = 0xc3d2e1f0;
+      const w = new Uint32Array(80);
+
+      for (let i = 0; i < words.length; i += 16) {
+        for (let j = 0; j < 16; j++) w[j] = words[i + j];
+        for (let j = 16; j < 80; j++) w[j] = rotateLeft(w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16], 1);
+
+        let [A, B, C, D, E] = [a, b, c, d, e];
+        for (let j = 0; j < 80; j++) {
+          let f, k;
+          if (j < 20) { f = (B & C) | ((~B) & D); k = 0x5a827999; }
+          else if (j < 40) { f = B ^ C ^ D; k = 0x6ed9eba1; }
+          else if (j < 60) { f = (B & C) | (B & D) | (C & D); k = 0x8f1bbcdc; }
+          else { f = B ^ C ^ D; k = 0xca62c1d6; }
+
+          const temp = (rotateLeft(A, 5) + f + E + k + w[j]) >>> 0;
+          E = D; D = C; C = rotateLeft(B, 30) >>> 0; B = A; A = temp;
+        }
+        a = (a + A) >>> 0; b = (b + B) >>> 0; c = (c + C) >>> 0; d = (d + D) >>> 0; e = (e + E) >>> 0;
+      }
+
+      const res = new Uint8Array(20);
+      const dv = new DataView(res.buffer);
+      dv.setUint32(0, a); dv.setUint32(4, b); dv.setUint32(8, c); dv.setUint32(12, d); dv.setUint32(16, e);
+      return res;
+    }
+
+    // --- Skylanders & Disney Infinity Constants ---
     const MAGIC_NUMS = [2n, 3n, 73n, 1103n, 2017n, 560381651n, 12868356821n];
     const CRC_POLY = 0x42f0e1eba9ea3693n;
     const CRC_MSB = 0x800000000000n;
     const CRC_TRIM = 0xffffffffffffn;
-    const SECTOR0_KEYA = "4B0B20107CCB";
+    const SECTOR0_KEYA_SKY = "4B0B20107CCB";
+
+    const DISNEY_PRE = [0x64, 0xb6, 0x2d, 0x4a, 0x27, 0xb0, 0x89, 0x2e, 0xf0, 0x3f, 0x80, 0x87, 0x99, 0x4d, 0x5f, 0xa9];
+    const DISNEY_POST = [0x00, 0x19, 0xb5, 0xca, 0x58, 0xb3, 0x51, 0x22, 0xf4, 0x38, 0xaa, 0x03, 0x8f, 0xea, 0xb3];
+
+    const GITHUB_REPO_OWNER = "wafflecross97";
+    const GITHUB_REPO_NAME = "Skylanders-NFC";
 
     const TOY_PRESETS = [
-      { name: "Custom / Unknown", typeId: 0x0010 },
-      { name: "Spyro (Series 1)", typeId: 0x0000 },
-      { name: "Gill Grunt (Series 1)", typeId: 0x0001 },
-      { name: "Trigger Happy (Series 1)", typeId: 0x0002 },
-      { name: "Chop Chop (Series 1)", typeId: 0x0008 },
-      { name: "Eruptor (Series 1)", typeId: 0x0011 },
-      { name: "Tree Rex (Giant)", typeId: 0x012C }
+      // Skylanders
+      { category: "Skylanders", name: "Custom / Unknown Skylander", typeId: 0x0010 },
+      { category: "Skylanders", name: "Spyro (Series 1)", typeId: 0x0000 },
+      { category: "Skylanders", name: "Gill Grunt (Series 1)", typeId: 0x0001 },
+      { category: "Skylanders", name: "Trigger Happy (Series 1)", typeId: 0x0002 },
+      { category: "Skylanders", name: "Chop Chop (Series 1)", typeId: 0x0008 },
+      { category: "Skylanders", name: "Eruptor (Series 1)", typeId: 0x0011 },
+      { category: "Skylanders", name: "Tree Rex (Giant)", typeId: 0x012C },
+      // Disney Infinity
+      { category: "Disney Infinity", name: "Mr. Incredible (1.0)", typeId: 0x1001 },
+      { category: "Disney Infinity", name: "Sulley (1.0)", typeId: 0x1002 },
+      { category: "Disney Infinity", name: "Captain Jack Sparrow (1.0)", typeId: 0x1003 },
+      { category: "Disney Infinity", name: "Elsa (1.0)", typeId: 0x1014 },
+      { category: "Disney Infinity", name: "Iron Man (2.0)", typeId: 0x2001 }
     ];
 
     const state = {
       uid: "",
+      tagType: "SKYLANDERS", // SKYLANDERS or DISNEY_INFINITY
       keys: [],
       dump: null,
       ndefAbortController: null,
-      isScanning: false
+      isScanning: false,
+      activeRepoTab: "dumps"
     };
 
     const el = {
@@ -462,17 +665,25 @@
       uidInput: document.getElementById("uidInput"),
       scanNfcBtn: document.getElementById("scanNfcBtn"),
       stopNfcBtn: document.getElementById("stopNfcBtn"),
-      sampleUidBtn: document.getElementById("sampleUidBtn"),
-      quickCreateDumpBtn: document.getElementById("quickCreateDumpBtn"),
+      sampleSkylandersBtn: document.getElementById("sampleSkylandersBtn"),
+      sampleDisneyBtn: document.getElementById("sampleDisneyBtn"),
+      detectedTagBadge: document.getElementById("detectedTagBadge"),
       nfcStatus: document.getElementById("nfcStatus"),
+      metaTagType: document.getElementById("metaTagType"),
       metaSerial: document.getElementById("metaSerial"),
       metaBcc: document.getElementById("metaBcc"),
       metaNdefCount: document.getElementById("metaNdefCount"),
       ndefDetail: document.getElementById("ndefDetail"),
+      keyAlgoLabel: document.getElementById("keyAlgoLabel"),
+      sector0KeyBadge: document.getElementById("sector0KeyBadge"),
       copyAllKeysBtn: document.getElementById("copyAllKeysBtn"),
       downloadKeysBtn: document.getElementById("downloadKeysBtn"),
       downloadEmlBtn: document.getElementById("downloadEmlBtn"),
       keysGrid: document.getElementById("keysGrid"),
+      fetchRepoDumpsBtn: document.getElementById("fetchRepoDumpsBtn"),
+      tabSkylanders: document.getElementById("tabSkylanders"),
+      tabDisney: document.getElementById("tabDisney"),
+      repoFilesContainer: document.getElementById("repoFilesContainer"),
       toyPresetSelect: document.getElementById("toyPresetSelect"),
       toyTypeInput: document.getElementById("toyTypeInput"),
       toyVariantInput: document.getElementById("toyVariantInput"),
@@ -508,9 +719,15 @@
       }
     }
 
-    function normalizeUid(raw) {
-      const clean = (raw || "").replace(/[^0-9a-fA-F]/g, "").toUpperCase();
-      return /^[0-9A-F]{8}$/.test(clean) ? clean : "";
+    function cleanHex(str) {
+      return (str || "").replace(/[^0-9a-fA-F]/g, "").toUpperCase();
+    }
+
+    function detectTagTypeFromUid(cleanUid) {
+      if (cleanUid.length === 14) {
+        return "DISNEY_INFINITY";
+      }
+      return "SKYLANDERS";
     }
 
     function pseudoCrc48(crcInit, bytesArr) {
@@ -528,18 +745,14 @@
       return crc;
     }
 
-    function calcKeyA(uidHex, sector) {
+    function calcKeyASkylanders(uidHex, sector) {
       if (sector === 0) {
-        return (MAGIC_NUMS[2] * MAGIC_NUMS[4] * MAGIC_NUMS[5]).toString(16).padStart(12, "0").toUpperCase();
+        return SECTOR0_KEYA_SKY;
       }
-      const clean = normalizeUid(uidHex);
-      if (!clean) throw new Error("Invalid 8-character hex UID");
-      if (!Number.isInteger(sector) || sector < 0 || sector > 15) throw new Error("Invalid sector");
-
-      const pre = MAGIC_NUMS[0] * MAGIC_NUMS[0] * MAGIC_NUMS[1] * MAGIC_NUMS[3] * MAGIC_NUMS[6];
+      const pre = 170325572713004n;
       const uidBytes = [];
       for (let i = 0; i < 8; i += 2) {
-        uidBytes.push(parseInt(clean.slice(i, i + 2), 16));
+        uidBytes.push(parseInt(uidHex.slice(i, i + 2), 16));
       }
       const keyVal = pseudoCrc48(pre, [...uidBytes, sector]);
       const buf = new ArrayBuffer(8);
@@ -550,10 +763,28 @@
         .toUpperCase();
     }
 
-    function computeAllKeys(uidHex) {
+    function calcKeyADisneyInfinity(uidHex) {
+      const uidBytes = [];
+      for (let i = 0; i < uidHex.length; i += 2) {
+        uidBytes.push(parseInt(uidHex.slice(i, i + 2), 16));
+      }
+      const input = new Uint8Array([...DISNEY_PRE, ...uidBytes, ...DISNEY_POST]);
+      const digest = sha1(input);
+
+      const keyA = new Uint8Array([
+        digest[3], digest[2], digest[1], digest[0], digest[7], digest[6]
+      ]);
+      return Array.from(keyA).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    function computeAllKeys(uidHex, tagType) {
       const list = [];
       for (let s = 0; s < 16; s++) {
-        list.push(calcKeyA(uidHex, s));
+        if (tagType === "DISNEY_INFINITY") {
+          list.push(calcKeyADisneyInfinity(uidHex));
+        } else {
+          list.push(calcKeyASkylanders(uidHex, s));
+        }
       }
       return list;
     }
@@ -569,20 +800,17 @@
 
     function buildDumpBuffer(uidHex, keys, toyTypeId, variantId) {
       const uidBytes = [];
-      for (let i = 0; i < 8; i += 2) {
+      for (let i = 0; i < uidHex.length; i += 2) {
         uidBytes.push(parseInt(uidHex.slice(i, i + 2), 16));
       }
-      const bcc = (uidBytes[0] ^ uidBytes[1] ^ uidBytes[2] ^ uidBytes[3]) & 0xff;
-      const buf = new Uint8Array(1024);
 
-      buf[0] = uidBytes[0];
-      buf[1] = uidBytes[1];
-      buf[2] = uidBytes[2];
-      buf[3] = uidBytes[3];
-      buf[4] = bcc;
-      buf[5] = 0x01;
-      buf[6] = 0x0f;
-      buf[7] = 0x01;
+      const buf = new Uint8Array(1024);
+      for (let i = 0; i < Math.min(uidBytes.length, 16); i++) {
+        buf[i] = uidBytes[i];
+      }
+      if (uidBytes.length === 4) {
+        buf[4] = (uidBytes[0] ^ uidBytes[1] ^ uidBytes[2] ^ uidBytes[3]) & 0xff;
+      }
 
       const tType = Math.max(0, Math.min(0xffff, toyTypeId));
       const tVar = Math.max(0, Math.min(0xffff, variantId));
@@ -593,7 +821,7 @@
 
       for (let s = 0; s < 16; s++) {
         const trailerOffset = (s * 4 + 3) * 16;
-        const keyHex = keys[s] || SECTOR0_KEYA;
+        const keyHex = keys[s] || "FFFFFFFFFFFF";
         for (let k = 0; k < 6; k++) {
           buf[trailerOffset + k] = parseInt(keyHex.slice(k * 2, k * 2 + 2), 16);
         }
@@ -670,12 +898,11 @@
 
     function downloadStandaloneHtmlApp() {
       const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-      triggerDownloadBytes(htmlContent, "skylanders_nfc_scanner.html", "text/html;charset=utf-8");
-      showToast("Downloaded skylanders_nfc_scanner.html");
+      triggerDownloadBytes(htmlContent, "toys_to_life_nfc_studio.html", "text/html;charset=utf-8");
+      showToast("Downloaded toys_to_life_nfc_studio.html");
     }
 
     function setKeyAndDumpButtonsEnabled(hasUid, hasDump) {
-      el.quickCreateDumpBtn.disabled = !hasUid;
       el.buildTemplateDumpBtn.disabled = !hasUid;
       el.copyAllKeysBtn.disabled = !hasUid;
       el.downloadKeysBtn.disabled = !hasUid;
@@ -684,12 +911,13 @@
       el.exportMctBtn.disabled = !hasDump;
     }
 
-    function renderKeysGrid(uidHex, keys) {
+    function renderKeysGrid(uidHex, keys, tagType) {
       el.keysGrid.innerHTML = "";
       if (!uidHex || !keys.length) {
-        el.keysGrid.innerHTML = `<div style="color: var(--muted); font-size: 0.85rem;">Enter or scan an 8-hex UID to generate all 16 sector Key A values.</div>`;
+        el.keysGrid.innerHTML = `<div style="color: var(--muted); font-size: 0.85rem;">Enter or scan a UID to generate all 16 sector Key A values.</div>`;
         return;
       }
+
       keys.forEach((key, idx) => {
         const item = document.createElement("div");
         item.className = "key-item";
@@ -722,40 +950,52 @@
       ta.remove();
     }
 
-    function updateUidMetadata(uidHex) {
-      if (!uidHex) {
+    function updateUidMetadata(cleanUid, tagType) {
+      if (!cleanUid) {
         el.metaSerial.textContent = "—";
         el.metaBcc.textContent = "—";
+        el.detectedTagBadge.textContent = "Auto-Detecting Tag...";
+        el.detectedTagBadge.className = "badge";
         return;
       }
-      el.metaSerial.textContent = uidHex;
-      const b0 = parseInt(uidHex.slice(0, 2), 16);
-      const b1 = parseInt(uidHex.slice(2, 4), 16);
-      const b2 = parseInt(uidHex.slice(4, 6), 16);
-      const b3 = parseInt(uidHex.slice(6, 8), 16);
-      const bcc = ((b0 ^ b1 ^ b2 ^ b3) & 0xff).toString(16).padStart(2, "0").toUpperCase();
-      el.metaBcc.textContent = `0x${bcc}`;
+
+      el.metaSerial.textContent = cleanUid;
+      el.metaTagType.textContent = tagType === "DISNEY_INFINITY" ? "Disney Infinity (SHA-1)" : "Skylanders (CRC-48)";
+      el.keyAlgoLabel.textContent = tagType === "DISNEY_INFINITY" ? "SHA-1 Key A" : "tnp3xxx CRC-48";
+
+      if (tagType === "DISNEY_INFINITY") {
+        el.detectedTagBadge.textContent = "Disney Infinity (7-byte / 14 hex)";
+        el.detectedTagBadge.className = "badge purple";
+        el.metaBcc.textContent = "N/A (7-byte UID)";
+      } else {
+        el.detectedTagBadge.textContent = "Skylanders (4-byte / 8 hex)";
+        el.detectedTagBadge.className = "badge";
+        const b0 = parseInt(cleanUid.slice(0, 2), 16);
+        const b1 = parseInt(cleanUid.slice(2, 4), 16);
+        const b2 = parseInt(cleanUid.slice(4, 6), 16);
+        const b3 = parseInt(cleanUid.slice(6, 8), 16);
+        const bcc = ((b0 ^ b1 ^ b2 ^ b3) & 0xff).toString(16).padStart(2, "0").toUpperCase();
+        el.metaBcc.textContent = `0x${bcc}`;
+      }
     }
 
-    function handleUidChanged(rawValue, options = {}) {
-      const clean = normalizeUid(rawValue);
+    function handleUidChanged(rawValue) {
+      const clean = cleanHex(rawValue);
       state.uid = clean;
-      updateUidMetadata(clean);
+      state.tagType = detectTagTypeFromUid(clean);
+      updateUidMetadata(clean, state.tagType);
 
-      if (!clean) {
+      if (!clean || (clean.length !== 8 && clean.length !== 14)) {
         state.keys = [];
-        renderKeysGrid("", []);
+        renderKeysGrid("", [], state.tagType);
         setKeyAndDumpButtonsEnabled(false, Boolean(state.dump));
         return;
       }
 
-      state.keys = computeAllKeys(clean);
-      renderKeysGrid(clean, state.keys);
+      state.keys = computeAllKeys(clean, state.tagType);
+      el.sector0KeyBadge.textContent = `Sector 00: ${state.keys[0] || "—"}`;
+      renderKeysGrid(clean, state.keys, state.tagType);
       setKeyAndDumpButtonsEnabled(true, Boolean(state.dump));
-
-      if (options.autoCreateDump) {
-        createDumpFromCurrentState(false);
-      }
     }
 
     function getPresetNameForType(typeId) {
@@ -783,7 +1023,7 @@
       let matchedSectors = 0;
       let expectedKeys = null;
       try {
-        expectedKeys = computeAllKeys(dumpUid);
+        expectedKeys = computeAllKeys(dumpUid, state.tagType);
       } catch {
         expectedKeys = null;
       }
@@ -826,7 +1066,7 @@
           const currentCompact = hexStr.replace(/\s+/g, "");
           const nextInput = prompt(`Edit Block ${b} (Sector ${sec}, 32 hex chars = 16 bytes):`, currentCompact);
           if (nextInput === null) return;
-          const cleaned = nextInput.replace(/[^0-9a-fA-F]/g, "").toUpperCase();
+          const cleaned = cleanHex(nextInput);
           if (cleaned.length !== 32) {
             showToast("Block must contain exactly 32 hex characters (16 bytes).");
             return;
@@ -842,13 +1082,13 @@
     }
 
     function createDumpFromCurrentState(shouldExportImmediately = false) {
-      const uidHex = normalizeUid(el.uidInput.value);
-      if (!uidHex) {
-        showToast("Enter a valid 8-hex UID first.");
+      const uidHex = cleanHex(el.uidInput.value);
+      if (!uidHex || (uidHex.length !== 8 && uidHex.length !== 14)) {
+        showToast("Enter a valid 8-hex or 14-hex UID first.");
         return;
       }
       if (state.uid !== uidHex) {
-        handleUidChanged(uidHex, { autoCreateDump: false });
+        handleUidChanged(uidHex);
       }
       const toyTypeId = parseFlexibleInt(el.toyTypeInput.value, 0x0010);
       const variantId = parseFlexibleInt(el.toyVariantInput.value, 0x0000);
@@ -857,12 +1097,12 @@
       setKeyAndDumpButtonsEnabled(true, true);
       renderDumpInspector(buf);
 
-      const presetSlug = getPresetNameForType(toyTypeId).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "skylander";
-      const filename = `${uidHex}_${presetSlug}.dump`;
+      const tagPrefix = state.tagType === "DISNEY_INFINITY" ? "disney" : "skylander";
+      const filename = `${uidHex}_${tagPrefix}.dump`;
 
       if (shouldExportImmediately) {
         triggerDownloadBytes(buf, filename, "application/octet-stream");
-        showToast(`Created & exported ${filename} (1024 bytes)`);
+        showToast(`Created & exported ${filename}`);
       } else {
         showToast(`Created 1024-byte dump for ${uidHex}`);
       }
@@ -876,7 +1116,7 @@
       }
       el.metaNdefCount.textContent = String(message.records.length);
       if (message.records.length === 0) {
-        el.ndefDetail.textContent = "Tag is blank or not NDEF-formatted (UID still captured).";
+        el.ndefDetail.textContent = "Tag is blank or not NDEF-formatted (UID captured).";
         return;
       }
       const summaries = message.records.map((rec, i) => {
@@ -903,7 +1143,7 @@
       if (isRunningInIframe()) {
         el.nfcStatus.textContent = "Web NFC blocked inside iframe. Use 'Open in Top-Level Tab' above.";
         el.nfcStatus.className = "status-line status-warn";
-        showToast("Open in a top-level tab to use Web NFC");
+        showToast("Open in top-level tab to use Web NFC");
         return;
       }
       const NdefReaderCtor = window["NDEFReader"];
@@ -919,23 +1159,23 @@
         const reader = new NdefReaderCtor();
 
         reader.onreadingerror = () => {
-          el.nfcStatus.textContent = "NFC read error — try holding the tag steady against the phone's NFC antenna.";
+          el.nfcStatus.textContent = "NFC read error — try holding tag steady against phone antenna.";
           el.nfcStatus.className = "status-line status-warn";
         };
 
         reader.onreading = (event) => {
           const rawSerial = event.serialNumber || "";
-          const cleanUid = normalizeUid(rawSerial);
+          const cleanUid = cleanHex(rawSerial);
           renderNdefRecords(event.message);
 
           if (cleanUid) {
             el.uidInput.value = cleanUid;
-            handleUidChanged(cleanUid, { autoCreateDump: false });
-            el.nfcStatus.textContent = `Scanned UID ${cleanUid} — 16 keys generated.`;
+            handleUidChanged(cleanUid);
+            el.nfcStatus.textContent = `Scanned Tag UID ${cleanUid} — Keys generated.`;
             el.nfcStatus.className = "status-line status-ok";
-            showToast(`Scanned UID ${cleanUid}`);
+            showToast(`Scanned Tag UID ${cleanUid}`);
           } else {
-            el.nfcStatus.textContent = `Tag read (serial: "${rawSerial || "none"}"). Enter an 8-hex UID manually if needed.`;
+            el.nfcStatus.textContent = `Tag read (serial: "${rawSerial || "none"}"). Enter UID manually if needed.`;
             el.nfcStatus.className = "status-line status-warn";
           }
         };
@@ -944,7 +1184,7 @@
         state.isScanning = true;
         el.scanNfcBtn.disabled = true;
         el.stopNfcBtn.disabled = false;
-        el.nfcStatus.textContent = "Scanning... hold a tag near your phone's NFC reader.";
+        el.nfcStatus.textContent = "Scanning... hold a figure near your phone's NFC reader.";
         el.nfcStatus.className = "status-line status-ok";
       } catch (err) {
         state.isScanning = false;
@@ -967,13 +1207,81 @@
       el.nfcStatus.className = "status-line";
     }
 
+    async function fetchGitHubRepoDumps() {
+      const folder = state.activeRepoTab;
+      el.repoFilesContainer.innerHTML = `<div style="color: var(--accent-cyan); font-size: 0.84rem; padding: 6px;">Fetching ${folder}/ from GitHub API...</div>`;
+
+      try {
+        const url = `https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/${folder}`;
+        const resp = await fetch(url);
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status} (Folder '${folder}' may be empty or not created yet)`);
+        }
+        const data = await resp.json();
+        if (!Array.isArray(data) || data.length === 0) {
+          el.repoFilesContainer.innerHTML = `<div style="color: var(--muted); font-size: 0.84rem; padding: 6px;">No dump files found in <code>${folder}/</code> directory.</div>`;
+          return;
+        }
+
+        const dumpFiles = data.filter(item => item.type === "file" && (item.name.endsWith(".dump") || item.name.endsWith(".bin")));
+        if (dumpFiles.length === 0) {
+          el.repoFilesContainer.innerHTML = `<div style="color: var(--muted); font-size: 0.84rem; padding: 6px;">No .dump files in <code>${folder}/</code> directory.</div>`;
+          return;
+        }
+
+        el.repoFilesContainer.innerHTML = "";
+        dumpFiles.forEach(file => {
+          const item = document.createElement("div");
+          item.className = "file-item";
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = file.name;
+
+          const loadBtn = document.createElement("button");
+          loadBtn.type = "button";
+          loadBtn.className = "primary";
+          loadBtn.textContent = "Load & Inspect";
+          loadBtn.addEventListener("click", () => loadDumpFromUrl(file.download_url, file.name));
+
+          item.appendChild(nameSpan);
+          item.appendChild(loadBtn);
+          el.repoFilesContainer.appendChild(item);
+        });
+
+      } catch (err) {
+        el.repoFilesContainer.innerHTML = `<div style="color: var(--accent-rose); font-size: 0.84rem; padding: 6px;">Error: ${err.message}</div>`;
+      }
+    }
+
+    async function loadDumpFromUrl(downloadUrl, filename) {
+      showToast(`Fetching ${filename}...`);
+      try {
+        const resp = await fetch(downloadUrl);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const ab = await resp.arrayBuffer();
+        if (ab.byteLength !== 1024) throw new Error(`Expected 1024 bytes, got ${ab.byteLength}`);
+
+        const bytes = new Uint8Array(ab);
+        state.dump = bytes;
+
+        const fileUid = Array.from(bytes.slice(0, 4)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+        el.uidInput.value = fileUid;
+        handleUidChanged(fileUid);
+        renderDumpInspector(bytes);
+        setKeyAndDumpButtonsEnabled(true, true);
+        showToast(`Loaded ${filename} (${bytes.length} bytes)`);
+      } catch (err) {
+        showToast(`Failed loading dump: ${err.message}`);
+      }
+    }
+
     function initPresets() {
       TOY_PRESETS.forEach(preset => {
         const opt = document.createElement("option");
         opt.value = String(preset.typeId);
-        opt.textContent = `${preset.name} (0x${preset.typeId.toString(16).padStart(4, "0").toUpperCase()})`;
+        opt.textContent = `[${preset.category}] ${preset.name} (0x${preset.typeId.toString(16).padStart(4, "0").toUpperCase()})`;
         el.toyPresetSelect.appendChild(opt);
       });
+
       el.toyPresetSelect.addEventListener("change", () => {
         const val = parseInt(el.toyPresetSelect.value, 10);
         if (Number.isFinite(val)) {
@@ -994,19 +1302,40 @@
       el.downloadHtmlBtn.addEventListener("click", downloadStandaloneHtmlApp);
 
       el.uidInput.addEventListener("input", () => {
-        handleUidChanged(el.uidInput.value, { autoCreateDump: false });
+        handleUidChanged(el.uidInput.value);
       });
 
-      el.sampleUidBtn.addEventListener("click", () => {
+      el.sampleSkylandersBtn.addEventListener("click", () => {
         el.uidInput.value = "048B9F38";
-        handleUidChanged("048B9F38", { autoCreateDump: false });
-        showToast("Loaded sample UID 048B9F38");
+        handleUidChanged("048B9F38");
+        showToast("Loaded sample Skylanders UID 048B9F38");
+      });
+
+      el.sampleDisneyBtn.addEventListener("click", () => {
+        el.uidInput.value = "04123456789ABC";
+        handleUidChanged("04123456789ABC");
+        showToast("Loaded sample Disney Infinity UID 04123456789ABC");
       });
 
       el.scanNfcBtn.addEventListener("click", startNfcScan);
       el.stopNfcBtn.addEventListener("click", stopNfcScan);
 
-      el.quickCreateDumpBtn.addEventListener("click", () => createDumpFromCurrentState(true));
+      el.fetchRepoDumpsBtn.addEventListener("click", fetchGitHubRepoDumps);
+
+      el.tabSkylanders.addEventListener("click", () => {
+        state.activeRepoTab = "dumps";
+        el.tabSkylanders.classList.add("active");
+        el.tabDisney.classList.remove("active");
+        fetchGitHubRepoDumps();
+      });
+
+      el.tabDisney.addEventListener("click", () => {
+        state.activeRepoTab = "disney_infinity";
+        el.tabDisney.classList.add("active");
+        el.tabSkylanders.classList.remove("active");
+        fetchGitHubRepoDumps();
+      });
+
       el.buildTemplateDumpBtn.addEventListener("click", () => createDumpFromCurrentState(true));
 
       el.exportDumpBtn.addEventListener("click", () => {
@@ -1031,8 +1360,8 @@
 
       el.downloadKeysBtn.addEventListener("click", () => {
         if (!state.keys.length || !state.uid) return;
-        triggerDownloadBytes(state.keys.join("\n") + "\n", `${state.uid}_skylanders.keys`, "text/plain;charset=utf-8");
-        showToast(`Downloaded ${state.uid}_skylanders.keys`);
+        triggerDownloadBytes(state.keys.join("\n") + "\n", `${state.uid}_keys.keys`, "text/plain;charset=utf-8");
+        showToast(`Downloaded ${state.uid}_keys.keys`);
       });
 
       el.downloadEmlBtn.addEventListener("click", () => {
@@ -1063,7 +1392,7 @@
           state.dump = bytes;
           const fileUid = Array.from(bytes.slice(0, 4)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
           el.uidInput.value = fileUid;
-          handleUidChanged(fileUid, { autoCreateDump: false });
+          handleUidChanged(fileUid);
           renderDumpInspector(bytes);
           setKeyAndDumpButtonsEnabled(Boolean(state.uid), true);
           showToast(`Loaded ${file.name} (${bytes.length} bytes)`);
@@ -1080,7 +1409,7 @@
           state.dump = bytes;
           const fileUid = Array.from(bytes.slice(0, 4)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
           el.uidInput.value = fileUid;
-          handleUidChanged(fileUid, { autoCreateDump: false });
+          handleUidChanged(fileUid);
           renderDumpInspector(bytes);
           setKeyAndDumpButtonsEnabled(Boolean(state.uid), true);
           showToast("Loaded pasted 1024-byte dump");
@@ -1092,7 +1421,7 @@
 
     initPresets();
     wireEvents();
-    renderKeysGrid("", []);
+    renderKeysGrid("", [], "SKYLANDERS");
     setKeyAndDumpButtonsEnabled(false, false);
   </script>
 </body>
