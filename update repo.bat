@@ -1,4 +1,4 @@
-4@echo off
+@echo off
 setlocal
 
 cd /d "%~dp0"
